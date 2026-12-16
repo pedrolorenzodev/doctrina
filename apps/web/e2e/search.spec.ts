@@ -656,7 +656,7 @@ test("councils and movements of the timeline are found and land on the line with
 test("results are grouped by kind with a label each, three shown and the rest one click away", async ({ page }) => {
   await page.goto(traditionPath);
   await openSearch(page);
-  await search(page, "la");
+  await search(page, "las");
   const headings = page.locator(`${dialog} [role=listbox] li[role=presentation]`);
   await expect(headings.first()).toHaveText("Doctrinas y objeciones");
   const more = page.locator(`${dialog} [role=option][data-id^="more-"]`).first();

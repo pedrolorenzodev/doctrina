@@ -16,6 +16,7 @@ import { ReaderFormatScript } from "@/features/reader/reader-format-script";
 import { ReaderSizeScript } from "@/features/reader/reader-size-script";
 import { ReaderTextScript } from "@/features/reader/reader-text-script";
 import { ReaderStrip } from "@/features/reader/reader-strip";
+import { readerPanelText, readerStripText } from "@/features/reader/reader-page-text";
 import { VerseArrival } from "@/features/reader/verse-arrival";
 import { scriptQuoteDates } from "@/features/reader-ai/quote-dates";
 import { quotes as scriptedQuotes } from "@/features/reader-ai/quotes";
@@ -79,6 +80,7 @@ export default async function ChapterRoute({ params }: PageProps<"/[lang]/bible/
   const titleOf = (name: string, number: number) =>
     labels.chapterTitle.replace("{book}", name).replace("{chapter}", String(number));
   const books = await getBookIndex(locale);
+  const stripText = readerStripText(locale);
   const stepOf = (target: { label: string; title: string; href: string } | null) =>
     target
       ? {
@@ -105,26 +107,9 @@ export default async function ChapterRoute({ params }: PageProps<"/[lang]/bible/
       <RedNoticeScript />
       <ReaderStrip
         ask={{ label: ask.ask, keyHint: ask.keyHint }}
-        parallelText={{
-          label: labels.parallel.label,
-          mode: labels.parallel.mode,
-          none: labels.parallel.none,
-          below: labels.parallel.below,
-          side: labels.parallel.side,
-          sideNote: labels.parallel.sideNote,
-          missing: labels.parallel.missing,
-          list: labels.parallel.list,
-        }}
-        textText={{
-          mark: labels.textOptions.mark,
-          label: labels.textOptions.label,
-          size: labels.size,
-          settings: labels.textOptions.settings,
-          formatGroup: labels.textOptions.formatGroup,
-          formats: { lines: labels.textOptions.lines, flow: labels.textOptions.flow },
-          locked: labels.parallel.locked,
-        }}
-        pickerText={labels.picker}
+        parallelText={stripText.parallelText}
+        textText={stripText.textText}
+        pickerText={stripText.pickerText}
         options={views.map(({ id, abbreviation, displayName, language }) => ({
           id,
           abbreviation,
@@ -134,15 +119,7 @@ export default async function ChapterRoute({ params }: PageProps<"/[lang]/bible/
         defaultId={defaultId}
         yourNotes={{ label: labels.yourNotes.button, book: book.id, chapter }}
         bookPicker={{
-          text: {
-            ...labels.bookPicker,
-            chapterOf: text.shell.chapterOf,
-            sections: {
-              old: text.shell.tree.ot,
-              deuterocanon: text.shell.tree.deutero,
-              new: text.shell.tree.nt,
-            },
-          },
+          text: stripText.bookPickerText,
           books,
           title: titleOf(book.names[locale], chapter),
           chapterTitle: labels.chapterTitle,
@@ -173,28 +150,7 @@ export default async function ChapterRoute({ params }: PageProps<"/[lang]/bible/
             </>
           }
           firstHeader={<PageHeader id="top" size="reader" title={titleOf(book.names[locale], chapter)} />}
-          panel={{
-            locale,
-            notes: labels.notes,
-            text: labels.panel,
-            highlight: labels.highlight,
-            bookName: book.names[locale],
-            chapter,
-            verseReference: labels.verseReference,
-            shortCitation: labels.shortCitation,
-            verseRange: labels.verseRange,
-            toolbar: { ...labels.toolbar, ask: ask.ask },
-            yourNotes: labels.yourNotes,
-            read: labels.read,
-            redNotice: labels.redNotice,
-            columnHeads: {
-              first: labels.picker.label,
-              second: labels.parallel.label,
-              spanish: labels.picker.spanish,
-              english: labels.picker.english,
-            },
-            ask: { label: ask.ask, keyHint: ask.keyHint },
-          }}
+          panel={{ ...readerPanelText(locale, ask), bookName: book.names[locale], chapter }}
         />
         <VerseArrival />
       </div>

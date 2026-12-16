@@ -1,11 +1,45 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import { placeWhen, usePlaceBefore, type LastPlace } from "@/lib/last-place";
 import { loadedSearchIndex, loadSearchIndex } from "@/features/shell/search-index-client";
-import { rememberResult, useRecentIds } from "@/features/shell/search-recents";
+import { lookupPrefix, rememberLookup, rememberResult, useRecentIds } from "@/features/shell/search-recents";
+import { LookupBlock, type LookupAction } from "@/features/shell/lookup-block";
+import { pressKey } from "@/features/shell/lookup-chips";
+import {
+  chipModels,
+  liveMessage,
+  problemMessage,
+  translationName,
+  type LookupText,
+} from "@/features/shell/lookup-text";
+import { chooseTranslation } from "@/lib/translation-choice";
+import { getBibleBook } from "@doctrina/core/bible-books";
+import { bibleVerseHref } from "@doctrina/core/bible-routes";
+import {
+  bookCompletion,
+  fixPart,
+  looksLikeReference,
+  lookupQuery,
+  partRange,
+  passageLabel,
+  removePart,
+  type LookupItem,
+  type LookupQuery,
+} from "@doctrina/core/bible-reference/lookup";
+import type { NameLanguage } from "@doctrina/core/bible-reference/names";
 import { useSearch } from "@/components/search-provider";
 import { trapTab } from "@/lib/focus";
 import { enterList, flipList } from "@/lib/list-motion";
@@ -37,6 +71,8 @@ export type SearchText = {
 
 type SearchDialogProps = {
   text: SearchText;
+  locale: NameLanguage;
+  lookupText: Record<NameLanguage, LookupText>;
 };
 
 const cut = "…";
@@ -47,7 +83,47 @@ type Row =
   | { kind: "heading"; key: string; label: string }
   | { kind: "result"; result: SearchResult }
   | { kind: "more"; group: SearchGroup; hidden: number }
-  | { kind: "place"; place: LastPlace };
+  | { kind: "place"; place: LastPlace }
+  | { kind: "lookup-open" }
+  | { kind: "lookup-verse"; href: string }
+  | { kind: "lookup-problem"; item: LookupItem }
+  | { kind: "recent-lookup"; query: string; passages: number };
+
+const liveDelayMs = 450;
+const optionClassName =
+  "cursor-pointer rounded-7 px-3 py-2.5 transition-colors duration-120 ease-standard data-selected:bg-hover";
+
+type ActionRowProps = {
+  id: string;
+  title: ReactNode;
+  aside?: ReactNode;
+  line?: ReactNode;
+  dataId: string;
+  selected: boolean;
+  onPointer: () => void;
+  onPick: () => void;
+};
+
+function ActionRow({ id, title, aside, line, dataId, selected, onPointer, onPick }: ActionRowProps) {
+  return (
+    <li
+      id={id}
+      role="option"
+      aria-selected={selected}
+      data-id={dataId}
+      data-selected={selected ? "" : undefined}
+      onPointerMove={onPointer}
+      onClick={onPick}
+      className={`group ${optionClassName}`}
+    >
+      <span className="flex items-baseline justify-between gap-4">
+        <span className="block font-head text-search-title text-ink">{title}</span>
+        {aside}
+      </span>
+      {line ? <span className="mt-0.5 block text-label leading-normal text-ink-3">{line}</span> : null}
+    </li>
+  );
+}
 
 function Marked({ segments }: { segments: Segment[] }) {
   return segments.map((segment, index) =>
@@ -144,7 +220,7 @@ function PlaceRow({
   );
 }
 
-function SearchPanel({ text }: SearchDialogProps) {
+function SearchPanel({ text, locale, lookupText }: SearchDialogProps) {
   const { hide, query: initialQuery, indexUrl } = useSearch();
   const [loadedEntries, setEntries] = useState<SearchEntry[] | null>(() => loadedSearchIndex(indexUrl));
   const ready = loadedEntries !== null;
@@ -157,35 +233,76 @@ function SearchPanel({ text }: SearchDialogProps) {
   const ghosts = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const block = useRef<HTMLDivElement>(null);
+  const [lastClosed, setLastClosed] = useState(false);
+  const [accepted, setAccepted] = useState<{ before: string; added: string } | null>(null);
+  const [live, setLive] = useState("");
+  const siteText = lookupText[locale];
 
   const typed = query.trim() !== "";
+  const lookup = useMemo(() => lookupQuery(query, locale, lastClosed), [query, locale, lastClosed]);
+  const showLookup = typed && looksLikeReference(lookup, query);
+  const queryText = lookupText[lookup.language];
+  const completion = typed ? bookCompletion(query, locale) : "";
   const here = usePathname();
   const place = usePlaceBefore(here);
   const [expanded, setExpanded] = useState<SearchGroup[]>([]);
   const rows = useMemo<Row[]>(() => {
     if (typed) {
+      const lookupRows: Row[] = [];
+      if (showLookup) {
+        const problems = lookup.items
+          .filter((item) => item.errorNow)
+          .map((item): Row => ({ kind: "lookup-problem", item }));
+        const single = lookup.route?.kind === "reader" ? lookup.route : null;
+        if (lookup.route) {
+          lookupRows.push({
+            kind: "heading",
+            key: "lookup",
+            label: single ? queryText.read : queryText.passages,
+          });
+          lookupRows.push({ kind: "lookup-open" });
+          const book = single ? getBibleBook(single.book) : undefined;
+          if (single && book && single.verse !== null && lookup.passages[0]?.kind === "verses") {
+            lookupRows.push({
+              kind: "lookup-verse",
+              href: bibleVerseHref(locale, book, single.chapter, single.verse),
+            });
+          }
+          lookupRows.push(...problems);
+        } else if (problems.length > 0 && /\d/.test(query)) {
+          lookupRows.push({ kind: "heading", key: "lookup", label: siteText.read }, ...problems);
+        }
+      }
       const found = searchEntries(entries, query, matchLimit);
       const order: SearchGroup[] = [];
       for (const result of found) {
         const group = groupOf(result.entry);
         if (!order.includes(group)) order.push(group);
       }
-      return order.flatMap((group): Row[] => {
-        const own = found.filter((result) => groupOf(result.entry) === group);
-        const open = expanded.includes(group);
-        const visible = open ? own : own.slice(0, shownPerGroup);
-        return [
-          { kind: "heading", key: group, label: text.groups[group] },
-          ...visible.map((result): Row => ({ kind: "result", result })),
-          ...(own.length > visible.length
-            ? [{ kind: "more" as const, group, hidden: own.length - visible.length }]
-            : []),
-        ];
-      });
+      return [
+        ...lookupRows,
+        ...order.flatMap((group): Row[] => {
+          const own = found.filter((result) => groupOf(result.entry) === group);
+          const open = expanded.includes(group);
+          const visible = open ? own : own.slice(0, shownPerGroup);
+          return [
+            { kind: "heading", key: group, label: text.groups[group] },
+            ...visible.map((result): Row => ({ kind: "result", result })),
+            ...(own.length > visible.length
+              ? [{ kind: "more" as const, group, hidden: own.length - visible.length }]
+              : []),
+          ];
+        }),
+      ];
     }
-    const recent = recentIds.flatMap((id) => {
+    const recent = recentIds.flatMap((id): Row[] => {
+      if (id.startsWith(lookupPrefix)) {
+        const saved = id.slice(lookupPrefix.length);
+        return [{ kind: "recent-lookup", query: saved, passages: lookupQuery(saved, locale).passages.length }];
+      }
       const entry = entries.find((candidate) => candidate.id === id);
-      return entry ? [plainResult(entry)] : [];
+      return entry ? [{ kind: "result", result: plainResult(entry) }] : [];
     });
     const resume: Row[] = place
       ? [
@@ -196,11 +313,26 @@ function SearchPanel({ text }: SearchDialogProps) {
     return [
       ...resume,
       ...(recent.length > 0 ? [{ kind: "heading" as const, key: "recents", label: text.recents }] : []),
-      ...recent.map((result): Row => ({ kind: "result", result })),
+      ...recent,
     ];
-  }, [typed, entries, query, recentIds, place, expanded, text]);
-  const options = rows.filter((row) => row.kind !== "heading");
+  }, [typed, entries, query, recentIds, place, expanded, text, showLookup, lookup, queryText, siteText, locale]);
+  const options = rows.filter((row) => row.kind !== "heading" && row.kind !== "lookup-problem");
   const active = Math.min(selected, Math.max(options.length - 1, 0));
+  const activeRow = options[active];
+  const previewed = !typed && activeRow?.kind === "recent-lookup" ? activeRow.query : null;
+  const previewLookup = useMemo(() => (previewed ? lookupQuery(previewed, locale) : null), [previewed, locale]);
+  const chips = useMemo(() => {
+    if (previewLookup) return chipModels(previewLookup, lookupText[previewLookup.language]);
+    return showLookup ? chipModels(lookup, queryText) : null;
+  }, [previewLookup, lookupText, showLookup, lookup, queryText]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setLive(showLookup ? liveMessage(lookup, queryText) : ""),
+      showLookup ? liveDelayMs : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [showLookup, lookup, queryText]);
 
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
@@ -237,16 +369,85 @@ function SearchPanel({ text }: SearchDialogProps) {
     list.current?.querySelector("[data-selected]")?.scrollIntoView({ block: "nearest" });
   }, [active, query]);
 
-  function change(event: ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value;
-    if (value.trim() === "") submitWhenReady.current = false;
+  const setValue = useCallback((value: string, caret?: [number, number]) => {
     const apply = () => {
       setQuery(value);
       setSelected(0);
       setExpanded([]);
+      setLastClosed(false);
     };
     if (list.current && ghosts.current) flipList(list.current, ghosts.current, () => flushSync(apply));
     else apply();
+    requestAnimationFrame(() => {
+      const field = input.current;
+      if (!field) return;
+      field.focus({ preventScroll: true });
+      const [from, to] = caret ?? [value.length, value.length];
+      field.setSelectionRange(from, to);
+    });
+  }, []);
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value;
+    if (value.trim() === "") submitWhenReady.current = false;
+    setAccepted(null);
+    const apply = () => {
+      setQuery(value);
+      setSelected(0);
+      setExpanded([]);
+      setLastClosed(false);
+    };
+    if (list.current && ghosts.current) flipList(list.current, ghosts.current, () => flushSync(apply));
+    else apply();
+  }
+
+  function acceptCompletion(): boolean {
+    if (!completion) return false;
+    pressKey(block.current, "tab");
+    setAccepted({ before: query, added: completion });
+    const value = `${query}${completion}`;
+    setQuery(value);
+    setLastClosed(false);
+    requestAnimationFrame(() => input.current?.setSelectionRange(value.length, value.length));
+    return true;
+  }
+
+  function openLookup(found: LookupQuery, saved: string) {
+    const route = found.route;
+    if (!route) return;
+    chooseTranslation(route.translation);
+    rememberLookup(saved.trim());
+    hide(false);
+    const target = new URL(route.href, location.origin);
+    if (target.pathname === location.pathname && target.search === location.search) {
+      if (target.hash) location.hash = target.hash;
+      else scrollTo({ top: 0 });
+      return;
+    }
+    router.push(route.href);
+  }
+
+  function editRecent(saved: string) {
+    pressKey(block.current, "tab");
+    setAccepted(null);
+    setValue(saved);
+  }
+
+  function blockAction({ act, index }: LookupAction) {
+    if (act === "open") {
+      pressKey(block.current, "open");
+      pick(options[active]);
+    } else if (act === "tab") {
+      if (typed) acceptCompletion();
+      else if (previewed) editRecent(previewed);
+    } else if (act === "remove") {
+      setAccepted(null);
+      setValue(removePart(lookup.items, index));
+    } else if (act === "select") {
+      const range = partRange(query, lookup.items, index);
+      if (range) input.current?.setSelectionRange(range[0], range[1]);
+      input.current?.focus({ preventScroll: true });
+    }
   }
 
   function pick(row: Row | undefined) {
@@ -262,13 +463,57 @@ function SearchPanel({ text }: SearchDialogProps) {
       router.push(row.place.href);
       return;
     }
+    if (row.kind === "lookup-problem") return;
+    if (row.kind === "lookup-open") {
+      openLookup(lookup, query);
+      return;
+    }
+    if (row.kind === "lookup-verse") {
+      if (lookup.route) chooseTranslation(lookup.route.translation);
+      rememberLookup(query.trim());
+      hide(false);
+      router.push(row.href);
+      return;
+    }
+    if (row.kind === "recent-lookup") {
+      openLookup(lookupQuery(row.query, locale), row.query);
+      return;
+    }
     rememberResult(row.result.entry.id);
     hide(false);
     router.push(row.result.entry.href);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const fromField = event.target === input.current;
+    if (event.key === "Tab" && fromField && !event.shiftKey) {
+      if (typed && completion) {
+        event.preventDefault();
+        acceptCompletion();
+        return;
+      }
+      if (previewed) {
+        event.preventDefault();
+        editRecent(previewed);
+        return;
+      }
+    }
+    if (
+      event.key === "ArrowRight" &&
+      fromField &&
+      completion &&
+      input.current?.selectionStart === query.length &&
+      input.current.selectionEnd === query.length
+    ) {
+      event.preventDefault();
+      acceptCompletion();
+      return;
+    }
     if (panel.current) trapTab(event.nativeEvent, panel.current);
+    if (event.key === "Enter") {
+      pressKey(block.current, "open");
+      if (typed) setLastClosed(true);
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       setSelected(Math.max(0, Math.min(options.length - 1, active + (event.key === "ArrowDown" ? 1 : -1))));
@@ -298,26 +543,58 @@ function SearchPanel({ text }: SearchDialogProps) {
           <path d="m20 20-3.5-3.5" />
         </svg>
         <span className="sr-only">{text.label}</span>
-        <input
-          ref={input}
-          type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="search-results"
-          aria-activedescendant={options.length > 0 ? `search-result-${active}` : undefined}
-          aria-autocomplete="list"
-          autoComplete="off"
-          spellCheck={false}
-          data-bare-focus
-          value={query}
-          onChange={change}
-          placeholder={text.placeholder}
-          className="h-13 min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
-        />
+        <span className="lookup-field">
+          <span className="lk-ghost" aria-hidden="true">
+            {accepted ? (
+              <>
+                <span>{accepted.before}</span>
+                <b key={accepted.before} className="lk-accepted">
+                  {accepted.added}
+                </b>
+              </>
+            ) : (
+              <>
+                {query}
+                <b>{completion}</b>
+              </>
+            )}
+          </span>
+          <input
+            ref={input}
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="search-results"
+            aria-activedescendant={options.length > 0 ? `search-result-${active}` : undefined}
+            aria-autocomplete="list"
+            autoComplete="off"
+            spellCheck={false}
+            data-bare-focus
+            value={query}
+            onChange={change}
+            onBlur={() => {
+              if (typed) setLastClosed(true);
+            }}
+            onFocus={() => setLastClosed(false)}
+            placeholder={text.placeholder}
+            className="h-13 min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-ink-3"
+          />
+        </span>
         <kbd className="rounded-4 border border-rule px-1.5 py-px font-ui text-micro-lg text-ink-3 max-sm:hidden">
           {text.escape}
         </kbd>
       </label>
+      <LookupBlock
+        blockRef={block}
+        chips={chips}
+        preview={previewLookup !== null}
+        canOpen={previewLookup ? previewLookup.passages.length > 0 : lookup.passages.length > 0}
+        canTab={previewLookup ? true : completion !== ""}
+        tabMode={previewLookup ? "edit" : "complete"}
+        live={live}
+        text={siteText}
+        onAction={blockAction}
+      />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <ul
           ref={list}
@@ -340,9 +617,117 @@ function SearchPanel({ text }: SearchDialogProps) {
                 </li>
               );
             }
+            if (row.kind === "lookup-problem") {
+              const fix = row.item.problem?.suggestion;
+              return (
+                <li
+                  key={`problem-${row.item.index}`}
+                  data-id={`problem-${row.item.index}`}
+                  role="presentation"
+                  className="px-3 pt-1.5 pb-2 font-ui text-search-line text-ink-3"
+                >
+                  {problemMessage(row.item, lookup, queryText)}
+                  {fix ? (
+                    <>
+                      {` ${queryText.tryFix} `}
+                      <button
+                        type="button"
+                        className="lookup-fix"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => setValue(fixPart(query, lookup.items, row.item.index))}
+                      >
+                        {fix}
+                      </button>
+                    </>
+                  ) : null}
+                </li>
+              );
+            }
             const index = options.indexOf(row);
             const id = `search-result-${index}`;
             const isActive = index === active;
+            const pointer = () => setSelected(index);
+            if (row.kind === "lookup-open") {
+              const single = lookup.passages.length === 1 && lookup.route?.kind === "reader";
+              const translation = translationName(lookup.route?.translation ?? "");
+              const first = lookup.passages[0];
+              return single && first ? (
+                <ActionRow
+                  key="lookup-open"
+                  id={id}
+                  dataId="lookup-open"
+                  selected={isActive}
+                  onPointer={pointer}
+                  onPick={() => pick(row)}
+                  title={queryText.openOne.replace("{r}", passageLabel(first, lookup.language))}
+                  aside={
+                    <kbd className="rounded-4 border border-rule px-1.5 py-px font-ui text-micro-lg text-ink-3">
+                      {queryText.enterKey}
+                    </kbd>
+                  }
+                  line={translation}
+                />
+              ) : (
+                <ActionRow
+                  key="lookup-open"
+                  id={id}
+                  dataId="lookup-open"
+                  selected={isActive}
+                  onPointer={pointer}
+                  onPick={() => pick(row)}
+                  title={queryText.readMany.replace("{n}", String(lookup.passages.length))}
+                  aside={<span className="text-label text-ink-3">{translation}</span>}
+                  line={lookup.passages.map((passage) => passageLabel(passage, lookup.language)).join(", ")}
+                />
+              );
+            }
+            if (row.kind === "lookup-verse") {
+              return (
+                <ActionRow
+                  key="lookup-verse"
+                  id={id}
+                  dataId="lookup-verse"
+                  selected={isActive}
+                  onPointer={pointer}
+                  onPick={() => pick(row)}
+                  title={queryText.verse}
+                />
+              );
+            }
+            if (row.kind === "recent-lookup") {
+              return (
+                <ActionRow
+                  key={`lookup-${row.query}`}
+                  id={id}
+                  dataId={`recent-lookup-${row.query}`}
+                  selected={isActive}
+                  onPointer={pointer}
+                  onPick={() => pick(row)}
+                  title={row.query}
+                  aside={
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-label text-ink-3">
+                        {row.passages === 1
+                          ? siteText.onePassage
+                          : siteText.manyPassages.replace("{n}", String(row.passages))}
+                      </span>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        className="lookup-recent-edit"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          editRecent(row.query);
+                        }}
+                      >
+                        {siteText.edit}
+                      </button>
+                    </span>
+                  }
+                />
+              );
+            }
             if (row.kind === "result") {
               return (
                 <ResultRow
@@ -383,7 +768,10 @@ function SearchPanel({ text }: SearchDialogProps) {
               </li>
             );
           })}
-          {ready && typed && rows.length === 0 ? (
+          {ready &&
+          typed &&
+          !rows.some((row) => row.kind !== "heading" && !row.kind.startsWith("lookup")) &&
+          !rows.some((row) => row.kind === "lookup-open" || row.kind === "lookup-problem") ? (
             <li data-id="none" role="presentation" className="px-3 py-3.5 text-ui-sm text-ink-3">
               {text.none.replace("{query}", query.trim())}
             </li>
@@ -408,7 +796,7 @@ function SearchPanel({ text }: SearchDialogProps) {
   );
 }
 
-export function SearchDialog({ text }: SearchDialogProps) {
+export function SearchDialog({ text, locale, lookupText }: SearchDialogProps) {
   const { open, session, hide } = useSearch();
   return (
     <div
@@ -427,7 +815,7 @@ export function SearchDialog({ text }: SearchDialogProps) {
         data-open={open || undefined}
         className="texture-layer relative flex w-full max-w-155 search-max-height translate-y-1.5 flex-col overflow-hidden rounded-10 border border-rule-2 bg-panel text-ink shadow-search transition-transform duration-200 ease-standard data-open:translate-y-0"
       >
-        {session > 0 ? <SearchPanel key={session} text={text} /> : null}
+        {session > 0 ? <SearchPanel key={session} text={text} locale={locale} lookupText={lookupText} /> : null}
       </div>
     </div>
   );

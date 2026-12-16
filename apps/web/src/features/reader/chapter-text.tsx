@@ -13,7 +13,10 @@ export type SecondReading = {
   verses: Map<number, { text: string; red: [number, number][] | undefined }>;
 };
 
+export type PassageFocus = { requested: (verse: number) => boolean; full: boolean };
+
 type ChapterTextProps = {
+  passage?: PassageFocus | null;
   editionName: string;
   second: SecondReading | null;
   heads: ReactNode;
@@ -37,6 +40,7 @@ type ChapterTextProps = {
 };
 
 export function ChapterText({
+  passage = null,
   editionName,
   second,
   heads,
@@ -60,6 +64,103 @@ export function ChapterText({
 }: ChapterTextProps) {
   const paragraphStarts = new Set(structure?.paragraphs);
   const headingAt = new Map(structure?.sections.map((section) => [section.from, section.title]));
+  const side = second?.mode === "side";
+  const renderVerse = (verse: BibleVerse) => (
+    <Fragment key={verse.verse}>
+      {headingAt.has(verse.verse) ? (
+        <h3
+          data-section-heading=""
+          className={`mt-8 mb-2.5 font-head text-section-heading font-reader-heading text-ink first:mt-0 ${second?.mode === "side" ? "col-span-2" : ""}`}
+        >
+          {headingAt.get(verse.verse)}
+        </h3>
+      ) : null}
+      <p
+        id={`${idPrefix}v-${verse.verse}`}
+        data-paragraph-start={paragraphStarts.has(verse.verse) || undefined}
+        data-requested={passage?.requested(verse.verse) || undefined}
+        className={`relative verse-mid${passage?.requested(verse.verse) ? " lookup-requested" : ""} -mx-3 mb-1.5 rounded-6 px-3 py-2 font-body text-reader font-reader text-ink-2 arrival-mark data-marked:bg-mark ${noteMarkOf(verse.verse) ? "md:indent-5.75" : ""}`}
+      >
+        <span className="mb-0.5 flex min-h-6 items-center gap-2 font-ui text-division font-normal text-ink-3 tabular-nums md:contents">
+          <span className="md:absolute md:verse-number-top md:-left-13 md:w-14 md:indent-0 md:text-right">
+            {verse.verse}
+          </span>
+          {noteMarkOf(verse.verse) ? (
+            <NoteMarkers
+              mark={noteMarkOf(verse.verse) ?? ""}
+              previewed={previewed === verse.verse}
+              hideLabel={cardsShown}
+              onOpen={(event) => onMark(verse.verse, event.currentTarget)}
+              onPreview={(on) => onPreview(on ? verse.verse : null)}
+            />
+          ) : null}
+        </span>
+        <span
+          role="button"
+          data-verse-text={verse.verse}
+          tabIndex={0}
+          aria-pressed={selected === verse.verse}
+          onClick={(event) => onSelect(verse.verse, event.detail === 0, event.currentTarget)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            onSelect(verse.verse, true, event.currentTarget);
+          }}
+          className={verseButtonClassName}
+        >
+          <Marked text={verse.text} red={verse.red} segments={segmentsOf(verse)} />
+        </span>
+      </p>
+      {second ? (
+        <div
+          lang={second.lang}
+          data-second-verse={verse.verse}
+          className={
+            second.mode === "side"
+              ? "-mx-3 mb-1.5 px-3 py-2 font-body text-reader font-reader text-ink-2"
+              : "-mt-1 mb-1.5 ml-4.5 border-l border-rule-2 pl-3.5 font-body text-reader-second font-light text-ink-prose"
+          }
+        >
+          {second.verses.get(verse.verse) ? (
+            <>
+              {second.mode === "below" ? (
+                <span className="mr-2 font-ui text-label font-medium text-ink-3">{second.abbreviation}</span>
+              ) : null}
+              <span
+                role="button"
+                data-second-text={verse.verse}
+                data-translation={second.id}
+                tabIndex={0}
+                aria-pressed={selectedSecond === verse.verse}
+                onClick={(event) => onSelectSecond(verse.verse, event.detail === 0, event.currentTarget)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  onSelectSecond(verse.verse, true, event.currentTarget);
+                }}
+                className={verseButtonClassName}
+              >
+                <Marked
+                  text={second.verses.get(verse.verse)!.text}
+                  red={second.verses.get(verse.verse)!.red}
+                  segments={secondSegmentsOf(verse.verse, second.verses.get(verse.verse)!.text.length)}
+                />
+              </span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </Fragment>
+  );
+  const runs: { requested: boolean; verses: BibleVerse[] }[] = [];
+  for (const verse of verses) {
+    const requested = passage ? passage.requested(verse.verse) : true;
+    const last = runs[runs.length - 1];
+    if (last && last.requested === requested) last.verses.push(verse);
+    else runs.push({ requested, verses: [verse] });
+  }
+  const firstRequested = runs.findIndex((run) => run.requested);
+  const lastRequested = runs.findLastIndex((run) => run.requested);
   return (
     <div
       ref={rootRef}
@@ -67,97 +168,29 @@ export function ChapterText({
       data-chapter-text=""
       data-edition-name={editionName}
       data-second={second ? second.mode : undefined}
-      className={`relative mt-8.5 ${second?.mode === "side" ? "grid max-w-wide grid-cols-2 gap-x-10" : "max-w-reader"}`}
+      className={`relative ${passage ? "" : "mt-8.5"} ${second?.mode === "side" ? "grid max-w-wide grid-cols-2 gap-x-10" : passage ? "" : "max-w-reader"}`}
     >
       {second?.mode === "side" ? (
         <div className="col-span-2 mb-1.5 grid grid-cols-2 gap-x-10 border-b border-rule pb-3">{heads}</div>
       ) : null}
-      {verses.map((verse) => (
-        <Fragment key={verse.verse}>
-          {headingAt.has(verse.verse) ? (
-            <h3
-              data-section-heading=""
-              className={`mt-8 mb-2.5 font-head text-section-heading font-reader-heading text-ink first:mt-0 ${second?.mode === "side" ? "col-span-2" : ""}`}
-            >
-              {headingAt.get(verse.verse)}
-            </h3>
-          ) : null}
-          <p
-            id={`${idPrefix}v-${verse.verse}`}
-            data-paragraph-start={paragraphStarts.has(verse.verse) || undefined}
-            className={`relative verse-mid -mx-3 mb-1.5 rounded-6 px-3 py-2 font-body text-reader font-reader text-ink-2 arrival-mark data-marked:bg-mark ${noteMarkOf(verse.verse) ? "md:indent-5.75" : ""}`}
-          >
-            <span className="mb-0.5 flex min-h-6 items-center gap-2 font-ui text-division font-normal text-ink-3 tabular-nums md:contents">
-              <span className="md:absolute md:verse-number-top md:-left-13 md:w-14 md:indent-0 md:text-right">
-                {verse.verse}
-              </span>
-              {noteMarkOf(verse.verse) ? (
-                <NoteMarkers
-                  mark={noteMarkOf(verse.verse) ?? ""}
-                  previewed={previewed === verse.verse}
-                  hideLabel={cardsShown}
-                  onOpen={(event) => onMark(verse.verse, event.currentTarget)}
-                  onPreview={(on) => onPreview(on ? verse.verse : null)}
-                />
-              ) : null}
-            </span>
-            <span
-              role="button"
-              data-verse-text={verse.verse}
-              tabIndex={0}
-              aria-pressed={selected === verse.verse}
-              onClick={(event) => onSelect(verse.verse, event.detail === 0, event.currentTarget)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                onSelect(verse.verse, true, event.currentTarget);
-              }}
-              className={verseButtonClassName}
-            >
-              <Marked text={verse.text} red={verse.red} segments={segmentsOf(verse)} />
-            </span>
-          </p>
-          {second ? (
-            <div
-              lang={second.lang}
-              data-second-verse={verse.verse}
-              className={
-                second.mode === "side"
-                  ? "-mx-3 mb-1.5 px-3 py-2 font-body text-reader font-reader text-ink-2"
-                  : "-mt-1 mb-1.5 ml-4.5 border-l border-rule-2 pl-3.5 font-body text-reader-second font-light text-ink-prose"
-              }
-            >
-              {second.verses.get(verse.verse) ? (
-                <>
-                  {second.mode === "below" ? (
-                    <span className="mr-2 font-ui text-label font-medium text-ink-3">{second.abbreviation}</span>
-                  ) : null}
-                  <span
-                    role="button"
-                    data-second-text={verse.verse}
-                    data-translation={second.id}
-                    tabIndex={0}
-                    aria-pressed={selectedSecond === verse.verse}
-                    onClick={(event) => onSelectSecond(verse.verse, event.detail === 0, event.currentTarget)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" && event.key !== " ") return;
-                      event.preventDefault();
-                      onSelectSecond(verse.verse, true, event.currentTarget);
-                    }}
-                    className={verseButtonClassName}
-                  >
-                    <Marked
-                      text={second.verses.get(verse.verse)!.text}
-                      red={second.verses.get(verse.verse)!.red}
-                      segments={secondSegmentsOf(verse.verse, second.verses.get(verse.verse)!.text.length)}
-                    />
-                  </span>
-                </>
-              ) : null}
-            </div>
-          ) : null}
-        </Fragment>
-      ))}
+      {passage
+        ? runs.map((run, index) =>
+            run.requested ? (
+              <Fragment key={`run-${run.verses[0]?.verse}`}>{run.verses.map(renderVerse)}</Fragment>
+            ) : (
+              <Fragment key={`run-${run.verses[0]?.verse}`}>
+                {index > firstRequested && index < lastRequested ? (
+                  <p aria-hidden="true" className={`lookup-gap lookup-gap-mark ${side ? "col-span-2" : ""}`}></p>
+                ) : null}
+                <div className={`lookup-collapse ${side ? "col-span-2" : ""}`}>
+                  <div inert={!passage.full} className={side ? "grid grid-cols-2 gap-x-10" : ""}>
+                    {run.verses.map(renderVerse)}
+                  </div>
+                </div>
+              </Fragment>
+            ),
+          )
+        : verses.map(renderVerse)}
       {cards}
     </div>
   );

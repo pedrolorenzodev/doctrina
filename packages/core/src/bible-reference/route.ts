@@ -95,7 +95,11 @@ function rangesOf(rest: string): RawRange[] | null {
   });
 }
 
-export function routeFor(passages: ResolvedPassage[], language: NameLanguage): Route {
+export function routeFor(
+  passages: ResolvedPassage[],
+  language: NameLanguage,
+  pathLanguage: NameLanguage = language,
+): Route {
   const active = passages.filter((passage) => !passage.duplicate);
   if (active.length === 0) return null;
 
@@ -109,7 +113,7 @@ export function routeFor(passages: ResolvedPassage[], language: NameLanguage): R
     if (book && only.kind === "book") {
       return {
         kind: "reader",
-        href: bibleChapterHref(language, book, 1),
+        href: bibleChapterHref(pathLanguage, book, 1),
         translation,
         book: book.id,
         chapter: 1,
@@ -120,7 +124,7 @@ export function routeFor(passages: ResolvedPassage[], language: NameLanguage): R
     if (book && only.kind === "chapters" && sameChapter(from, to)) {
       return {
         kind: "reader",
-        href: bibleChapterHref(language, book, from.chapter),
+        href: bibleChapterHref(pathLanguage, book, from.chapter),
         translation,
         book: book.id,
         chapter: from.chapter,
@@ -130,7 +134,7 @@ export function routeFor(passages: ResolvedPassage[], language: NameLanguage): R
     }
     if (book && only.kind === "verses" && sameChapter(from, to)) {
       const verses = from.verse === to.verse ? `${from.verse}` : `${from.verse}-${to.verse}`;
-      const href = `${bibleChapterHref(language, book, from.chapter)}#v-${verses}`;
+      const href = `${bibleChapterHref(pathLanguage, book, from.chapter)}#v-${verses}`;
       return {
         kind: "reader",
         href,
@@ -146,7 +150,7 @@ export function routeFor(passages: ResolvedPassage[], language: NameLanguage): R
   const tokens = active.map(passageToken);
   return {
     kind: "stack",
-    href: `/${language}/${bibleSegments[language]}/${stackSegment[language]}?p=${tokens.join(";")}`,
+    href: `/${pathLanguage}/${bibleSegments[pathLanguage]}/${stackSegment[pathLanguage]}?p=${tokens.join(";")}`,
     translation,
     tokens,
   };

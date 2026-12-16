@@ -232,6 +232,7 @@ export function objectionSlug(id: string): string {
 export function spanishRewrites() {
   return [
     { source: timelineHref("es"), destination: timelineRoute("es") },
+    { source: `/es/${bibleSegments.es}/leer`, destination: "/es/bible/read" },
     { source: `/es/${bibleSegments.es}/:book/:chapter`, destination: "/es/bible/:book/:chapter" },
     { source: `/es/${bibleSegments.es}/:book/:chapter/:verse`, destination: "/es/bible/:book/:chapter/:verse" },
     {

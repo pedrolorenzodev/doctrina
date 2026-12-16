@@ -87,7 +87,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           ) : (
             children
           )}
-          <SearchDialog text={search} />
+          <SearchDialog
+            text={search}
+            locale={locale}
+            lookupText={{ es: getUiText("es").search.lookup, en: getUiText("en").search.lookup }}
+          />
         </SearchProvider>
       </DrawerProvider>
     </Document>

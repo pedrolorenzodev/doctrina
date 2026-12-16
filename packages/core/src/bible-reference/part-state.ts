@@ -141,7 +141,11 @@ function namedPartCanBecomeValid(source: string, structure: VersesPerChapter): b
   return locatorCanBecomeValid(normalizeLocator(locator), counts);
 }
 
-function partCanBecomeValid(source: string, context: ReferenceContext | null, structure: VersesPerChapter): boolean {
+export function partCanBecomeValid(
+  source: string,
+  context: ReferenceContext | null,
+  structure: VersesPerChapter,
+): boolean {
   if (hasLetters(source)) return namedPartCanBecomeValid(source, structure);
   if (startsAnyName(nameKey(source)) && nameKey(source) !== "") return true;
   if (!context) return false;
@@ -159,7 +163,7 @@ export function checkReferences(text: string, structure: VersesPerChapter): Chec
     const parsedPart = parsed[index];
     context = parsedPart && !("error" in parsedPart) ? contextAfter(parsedPart.passage) : null;
     if (!("error" in part)) return { part, state: "valid" };
-    const forming = partCanBecomeValid(sources[index] ?? part.source, before, structure);
+    const forming = partCanBecomeValid(sources[index]?.source ?? part.source, before, structure);
     return { part, state: forming ? "forming" : "dead" };
   });
 }

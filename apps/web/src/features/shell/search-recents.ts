@@ -48,3 +48,9 @@ export function rememberResult(id: string) {
     .filter((known) => known !== "" && known !== id);
   write([id, ...kept].slice(0, limit).join("\n"));
 }
+
+export const lookupPrefix = "lookup:";
+
+export function rememberLookup(query: string) {
+  rememberResult(`${lookupPrefix}${query}`);
+}

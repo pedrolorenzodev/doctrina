@@ -1004,6 +1004,8 @@ export const spacing = {
   scrollOffset: 24,
   readerStrip: 51,
   readerArrival: 33,
+  lookupRow: 28,
+  lookupRowTouch: 36,
   dtSide: 250,
   wordCard: 300,
 } as const;
@@ -1018,6 +1020,7 @@ export const spacingCompact = {
 export const containers = {
   col: 720,
   wide: 1040,
+  stack: 1000,
   lead: 760,
   rail: 1360,
   synthesis: 680,

@@ -19,7 +19,8 @@ export type RawPassage = {
   inherited: InheritedContext;
 };
 
-export type ParseError = "unknown-book" | "bad-locator" | "empty-item" | "unsupported-item" | "cross-book";
+export type ParseError =
+  "unknown-book" | "bad-locator" | "empty-item" | "unsupported-item" | "cross-book" | "missing-context";
 
 export type ParsedPart = { source: string; passage: RawPassage } | { source: string; error: ParseError };
 
@@ -138,7 +139,7 @@ export function inheritedLocator(
 }
 
 function inheritPart(source: string, context: ReferenceContext | null): ParsedPart {
-  if (!context) return { source, error: "unknown-book" };
+  if (!context) return { source, error: "missing-context" };
   const { locator, takesChapter } = inheritedLocator(source, context);
   const parsed = parseLocator(locator);
   if ("error" in parsed) return { source, error: parsed.error };
@@ -153,22 +154,27 @@ function inheritPart(source: string, context: ReferenceContext | null): ParsedPa
   };
 }
 
-export function splitReferenceParts(text: string): string[] {
-  const parts: { source: string }[] = [];
-  for (const piece of text.split(";")) {
+export type ReferencePart = { source: string; closed: boolean };
+
+export function splitReferenceParts(text: string): ReferencePart[] {
+  const parts: ReferencePart[] = [];
+  const pieces = text.split(";");
+  pieces.forEach((piece, pieceIndex) => {
+    const closedPiece = pieceIndex < pieces.length - 1;
     const items = piece.split(",").map((item) => item.trim());
     items.forEach((item, index) => {
       if (item === "") return;
       const startsNew = /\p{L}/u.test(item) || index === 0 || parts.length === 0;
-      if (startsNew) {
-        parts.push({ source: item });
+      const last = parts[parts.length - 1];
+      if (startsNew || !last) {
+        if (last) last.closed = true;
+        parts.push({ source: item, closed: closedPiece });
         return;
       }
-      const last = parts[parts.length - 1];
-      if (last) last.source = `${last.source},${item}`;
+      last.source = `${last.source},${item}`;
     });
-  }
-  return parts.map((part) => part.source);
+  });
+  return parts;
 }
 
 export function hasLetters(source: string): boolean {
@@ -177,7 +183,7 @@ export function hasLetters(source: string): boolean {
 
 export function parseReferences(text: string): ParsedPart[] {
   let context: ReferenceContext | null = null;
-  return splitReferenceParts(text).map((source) => {
+  return splitReferenceParts(text).map(({ source }) => {
     const part = hasLetters(source) ? parsePart(source) : inheritPart(source, context);
     context = "error" in part ? null : contextAfter(part.passage);
     return part;

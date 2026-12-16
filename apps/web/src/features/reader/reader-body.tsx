@@ -5,7 +5,7 @@ import { AskButton } from "@/components/ask-button";
 import { closedAskDrawer, fieldOnOpen, getAskDrawer, openAskDrawer, subscribeAskDrawer } from "@/lib/ask-drawer";
 import { UndoBar } from "@/components/undo-bar";
 import { ColumnHead, type ColumnHeadText } from "@/features/reader/column-head";
-import { ChapterText, type SecondReading } from "@/features/reader/chapter-text";
+import { ChapterText, type PassageFocus, type SecondReading } from "@/features/reader/chapter-text";
 import { ReadMarker } from "@/features/reader/read-marker";
 import { RedNotice } from "@/features/reader/red-notice";
 import { computedRedEditions } from "@doctrina/core/bible/red-letters";
@@ -49,6 +49,7 @@ import type { VerseUse } from "@/content/get-verse-uses";
 import { PanelUses } from "@/features/reader/panel-uses";
 
 type ReaderBodyProps = {
+  passage?: PassageFocus | null;
   views: ReaderTranslationView[];
   wordCounts: Record<string, number>;
   uses: Record<string, VerseUse[]>;
@@ -98,6 +99,7 @@ const excerptOf = (text: string) => (text.length > excerptLimit ? `${text.slice(
 const noteClassName = "mt-5.5 mb-0 max-w-140 text-reader-note text-ink-3";
 
 export function ReaderBody({
+  passage = null,
   views,
   wordCounts,
   uses,
@@ -519,30 +521,35 @@ export function ReaderBody({
 
   return (
     <>
-      <p className="title-part title-part-2 mt-2.5 mb-0 text-reader-note text-ink-3">{selected.name}</p>
-      {deuteroNotice ? <p className={`title-part title-part-3 ${noteClassName}`}>{deuteroNotice}</p> : null}
-      {redIsOurs ? <RedNotice text={panel.redNotice} /> : null}
-      {differs ? (
-        <p role="note" className={noteClassName}>
-          {numberingNote
-            .replace("{abbreviation}", selected.abbreviation)
-            .replace("{reference}", defaultView.abbreviation)}
-        </p>
-      ) : null}
-      <YourNotesButton
-        label={panel.yourNotes.button}
-        book={bookId}
-        chapter={panel.chapter}
-        className="mt-2 -ml-2.5 border border-rule-2 sm:hidden"
-      />
-      {panel.ask ? (
-        <AskButton
-          label={panel.ask.label}
-          keyHint={panel.ask.keyHint}
-          className="mt-2 ml-2 border border-rule-2 sm:hidden"
-        />
-      ) : null}
+      {passage ? null : (
+        <>
+          <p className="title-part title-part-2 mt-2.5 mb-0 text-reader-note text-ink-3">{selected.name}</p>
+          {deuteroNotice ? <p className={`title-part title-part-3 ${noteClassName}`}>{deuteroNotice}</p> : null}
+          {redIsOurs ? <RedNotice text={panel.redNotice} /> : null}
+          {differs ? (
+            <p role="note" className={noteClassName}>
+              {numberingNote
+                .replace("{abbreviation}", selected.abbreviation)
+                .replace("{reference}", defaultView.abbreviation)}
+            </p>
+          ) : null}
+          <YourNotesButton
+            label={panel.yourNotes.button}
+            book={bookId}
+            chapter={panel.chapter}
+            className="mt-2 -ml-2.5 border border-rule-2 sm:hidden"
+          />
+          {panel.ask ? (
+            <AskButton
+              label={panel.ask.label}
+              keyHint={panel.ask.keyHint}
+              className="mt-2 ml-2 border border-rule-2 sm:hidden"
+            />
+          ) : null}
+        </>
+      )}
       <ChapterText
+        passage={passage}
         editionName={selected.name}
         second={second}
         heads={
@@ -600,14 +607,16 @@ export function ReaderBody({
         onSelect={select}
         onSelectSecond={selectSecond}
       />
-      <ReadMarker
-        book={bookId}
-        chapter={panel.chapter}
-        lastId={`${idPrefix}v-${selected.verses[selected.verses.length - 1]?.verse ?? 1}`}
-        text={panel.read}
-        alreadyRead={chapterRead}
-        showUndo={undoState.show}
-      />
+      {passage ? null : (
+        <ReadMarker
+          book={bookId}
+          chapter={panel.chapter}
+          lastId={`${idPrefix}v-${selected.verses[selected.verses.length - 1]?.verse ?? 1}`}
+          text={panel.read}
+          alreadyRead={chapterRead}
+          showUndo={undoState.show}
+        />
+      )}
       {live ? (
         <>
           <VersePanel

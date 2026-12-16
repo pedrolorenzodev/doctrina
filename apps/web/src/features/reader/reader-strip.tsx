@@ -25,6 +25,7 @@ type ReaderStripProps = {
     text: Parameters<typeof BookPicker>[0]["text"];
     books: PickerBook[];
     title: string;
+    pinnedTitle?: string;
     chapterTitle: string;
   };
   ask?: { label: string; keyHint: string };
@@ -117,7 +118,7 @@ export function ReaderStrip({
               books={bookPicker.books}
               currentBook={here.book}
               currentChapter={here.chapter}
-              title={active ? titleOf(active) : bookPicker.title}
+              title={bookPicker.pinnedTitle ?? (active ? titleOf(active) : bookPicker.title)}
             />
             <span aria-hidden="true" className="h-4 w-px bg-rule-2" />
             <TranslationPicker text={pickerText} options={options} value={value} onChange={changeFirst} />

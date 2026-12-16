@@ -146,8 +146,8 @@ const parsing = [
   ["Juan 6:50; 53,55", ["John/v/6.50", "John/v/6.53,55"]],
   ["Juan 6:50; 99", ["John/v/6.50", "!verse-out-of-range"]],
   ["Judas 3; 5", ["Jude/v/1.3", "Jude/v/1.5"]],
-  ["53", ["!unknown-book"]],
-  ["Foo 1; 3", ["!unknown-book", "!unknown-book"]],
+  ["53", ["!missing-context"]],
+  ["Foo 1; 3", ["!unknown-book", "!missing-context"]],
 ];
 
 for (const [text, expected] of parsing) expectSummary(`parse ${JSON.stringify(text)}`, resolveText(text), expected);
