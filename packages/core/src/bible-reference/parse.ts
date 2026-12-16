@@ -10,21 +10,24 @@ export type RawPosition = { chapter: number; verse?: number };
 
 export type RawRange = { start: RawPosition; end?: RawPosition; open?: boolean };
 
+export type InheritedContext = "none" | "book" | "chapter";
+
 export type RawPassage = {
   book: BookId;
   language: NameLanguage | "both";
   ranges: RawRange[];
+  inherited: InheritedContext;
 };
 
 export type ParseError = "unknown-book" | "bad-locator" | "empty-item" | "unsupported-item" | "cross-book";
 
 export type ParsedPart = { source: string; passage: RawPassage } | { source: string; error: ParseError };
 
-function foldText(text: string): string {
+export function foldText(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function bookPrefix(text: string): { id: BookId; language: NameLanguage | "both"; length: number } | null {
+export function bookPrefix(text: string): { id: BookId; language: NameLanguage | "both"; length: number } | null {
   for (let length = text.length; length >= 1; length -= 1) {
     const next = text.charAt(length);
     if (next !== "" && /\p{L}/u.test(next)) continue;
@@ -34,7 +37,7 @@ function bookPrefix(text: string): { id: BookId; language: NameLanguage | "both"
   return null;
 }
 
-function normalizeLocator(text: string): string {
+export function normalizeLocator(text: string): string {
   return text
     .replace(/^[\s.]+/, "")
     .replace(/–/g, "-")
@@ -113,10 +116,44 @@ export function parsePart(source: string): ParsedPart {
   }
   const parsed = parseLocator(normalizeLocator(repeated ? locator.replace(repeated[0], "-") : locator));
   if ("error" in parsed) return { source, error: parsed.error };
-  return { source, passage: { book: prefix.id, language: prefix.language, ranges: parsed.ranges } };
+  return { source, passage: { book: prefix.id, language: prefix.language, ranges: parsed.ranges, inherited: "none" } };
 }
 
-export function parseReferences(text: string): ParsedPart[] {
+export type ReferenceContext = { book: BookId; language: NameLanguage | "both"; chapter: number | null };
+
+export function contextAfter(passage: RawPassage): ReferenceContext {
+  const last = passage.ranges[passage.ranges.length - 1];
+  const verseLevel = last !== undefined && last.start.verse !== undefined;
+  const chapter = verseLevel ? (last.end?.chapter ?? last.start.chapter) : null;
+  return { book: passage.book, language: passage.language, chapter };
+}
+
+export function inheritedLocator(
+  source: string,
+  context: ReferenceContext,
+): { locator: string; takesChapter: boolean } {
+  const locator = normalizeLocator(foldText(source));
+  const takesChapter = context.chapter !== null && !locator.includes(":");
+  return { locator: takesChapter ? `${context.chapter}:${locator}` : locator, takesChapter };
+}
+
+function inheritPart(source: string, context: ReferenceContext | null): ParsedPart {
+  if (!context) return { source, error: "unknown-book" };
+  const { locator, takesChapter } = inheritedLocator(source, context);
+  const parsed = parseLocator(locator);
+  if ("error" in parsed) return { source, error: parsed.error };
+  return {
+    source,
+    passage: {
+      book: context.book,
+      language: context.language,
+      ranges: parsed.ranges,
+      inherited: takesChapter ? "chapter" : "book",
+    },
+  };
+}
+
+export function splitReferenceParts(text: string): string[] {
   const parts: { source: string }[] = [];
   for (const piece of text.split(";")) {
     const items = piece.split(",").map((item) => item.trim());
@@ -131,5 +168,18 @@ export function parseReferences(text: string): ParsedPart[] {
       if (last) last.source = `${last.source},${item}`;
     });
   }
-  return parts.map((part) => parsePart(part.source));
+  return parts.map((part) => part.source);
+}
+
+export function hasLetters(source: string): boolean {
+  return /\p{L}/u.test(source);
+}
+
+export function parseReferences(text: string): ParsedPart[] {
+  let context: ReferenceContext | null = null;
+  return splitReferenceParts(text).map((source) => {
+    const part = hasLetters(source) ? parsePart(source) : inheritPart(source, context);
+    context = "error" in part ? null : contextAfter(part.passage);
+    return part;
+  });
 }

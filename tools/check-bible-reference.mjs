@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { detectQueryLanguage } from "@doctrina/core/bible-reference/language";
+import { detectQueryLanguage, lookupStructure } from "@doctrina/core/bible-reference/language";
+import { checkReferences } from "@doctrina/core/bible-reference/part-state";
 import { parseReferences } from "@doctrina/core/bible-reference/parse";
 import { passageToken, parseRouteTokens, routeFor } from "@doctrina/core/bible-reference/route";
 import { resolveReferences } from "@doctrina/core/bible-reference/resolve";
@@ -113,6 +114,40 @@ const parsing = [
   ["Mal 4:6", ["Mal/v/4.6"]],
   ["Foo", ["!unknown-book"]],
   ["", []],
+  ["Mateo 16:18", ["Matt/v/16.18"]],
+  ["Mat 16:18", ["Matt/v/16.18"]],
+  ["Mt 16:18", ["Matt/v/16.18"]],
+  ["Gén 1:1", ["Gen/v/1.1"]],
+  ["Éx 20", ["Exod/c/20"]],
+  ["Núm 6:24", ["Num/v/6.24"]],
+  ["Jc 6", ["Judg/c/6"]],
+  ["1 Rey 19", ["1Kgs/c/19"]],
+  ["1 Cró 16", ["1Chr/c/16"]],
+  ["Ezeq 37", ["Ezek/c/37"]],
+  ["Hech 2:38", ["Acts/v/2.38"]],
+  ["Sant 2:24", ["Jas/v/2.24"]],
+  ["Stgo 5:14", ["Jas/v/5.14"]],
+  ["1 Tes 4:16", ["1Thess/v/4.16"]],
+  ["1 Pe 3:21", ["1Pet/v/3.21"]],
+  ["Apoc 21", ["Rev/c/21"]],
+  ["Jds 3", ["Jude/v/1.3"]],
+  ["Mk 16:16", ["Mark/v/16.16"]],
+  ["Lk 22:19", ["Luke/v/22.19"]],
+  ["Qoh 3", ["Eccl/c/3"]],
+  ["Juan 6:50; 53", ["John/v/6.50", "John/v/6.53"]],
+  ["Juan 6; 8", ["John/c/6", "John/c/8"]],
+  ["Juan 6;8;10;20", ["John/c/6", "John/c/8", "John/c/10", "John/c/20"]],
+  ["Juan 6:50; 53; 55; 62", ["John/v/6.50", "John/v/6.53", "John/v/6.55", "John/v/6.62"]],
+  ["Juan 6:53; 55; Romanos 2; Efesios 2; 6", ["John/v/6.53", "John/v/6.55", "Rom/c/2", "Eph/c/2", "Eph/c/6"]],
+  ["Juan; 3", ["John/b/1", "John/c/3"]],
+  ["Gén 1:1-2:3; 5", ["Gen/v/1.1-2.3", "Gen/v/2.5"]],
+  ["Juan 6; 8:5", ["John/c/6", "John/v/8.5"]],
+  ["Juan 6:50; 53-55", ["John/v/6.50", "John/v/6.53-55"]],
+  ["Juan 6:50; 53,55", ["John/v/6.50", "John/v/6.53,55"]],
+  ["Juan 6:50; 99", ["John/v/6.50", "!verse-out-of-range"]],
+  ["Judas 3; 5", ["Jude/v/1.3", "Jude/v/1.5"]],
+  ["53", ["!unknown-book"]],
+  ["Foo 1; 3", ["!unknown-book", "!unknown-book"]],
 ];
 
 for (const [text, expected] of parsing) expectSummary(`parse ${JSON.stringify(text)}`, resolveText(text), expected);
@@ -134,7 +169,14 @@ const languages = [
   ["John 6:53; Gálatas 1", "es", "es"],
   ["Juan 6:53; Gal 1", undefined, "es"],
   ["Job 1; John 3", undefined, "en"],
-  ["1 Cor 13; Gal 1", undefined, "en"],
+  ["rom 8:28", undefined, "unknown"],
+  ["rom 8:28", "es", "es"],
+  ["Mat 16:18", "es", "es"],
+  ["Mateo 16:18", undefined, "es"],
+  ["Matthew 16:18", undefined, "en"],
+  ["Hech 2:38", undefined, "es"],
+  ["Juan 6:50; 53; 55; John 3", undefined, "unknown"],
+  ["1 Cor 13; Gal 1", undefined, "unknown"],
   ["Foo 1; Juan 2", undefined, "es"],
   ["", undefined, "unknown"],
   ["", "es", "es"],
@@ -149,7 +191,7 @@ for (const [text, fallback, expected] of languages) {
 }
 
 function routeText(text, language) {
-  const resolved = resolveReferences(parseReferences(text), versification.rv1909.books);
+  const resolved = resolveReferences(parseReferences(text), lookupStructure(language));
   return routeFor(
     resolved.flatMap((part) => ("error" in part ? [] : [part.passage])),
     language,
@@ -158,20 +200,24 @@ function routeText(text, language) {
 
 const routes = [
   ["juan 6:53", "es", { href: "/es/biblia/juan/6#v-53", translation: "rv1909" }],
-  ["john 6:53", "en", { href: "/en/bible/john/6#v-53", translation: "bsb" }],
+  ["john 6:53", "en", { href: "/en/bible/john/6#v-53", translation: "web-c" }],
   ["Juan 6", "es", { href: "/es/biblia/juan/6", translation: "rv1909" }],
   ["Juan", "es", { href: "/es/biblia/juan/1", translation: "rv1909" }],
-  ["Juan 6:26-53", "es", { href: "/es/biblia/juan/6#v-26", translation: "rv1909" }],
+  ["Juan 6:26-53", "es", { href: "/es/biblia/juan/6#v-26-53", translation: "rv1909" }],
   [
     "juan 6:53; gálatas 1; malaquías 1:11",
     "es",
     { href: "/es/biblia/leer?p=john.6.53;gal.1;mal.1.11", translation: "rv1909" },
   ],
-  ["john 6:53; gal 1", "en", { href: "/en/bible/read?p=john.6.53;gal.1", translation: "bsb" }],
-  ["John 3-5", "en", { href: "/en/bible/read?p=john.3-5", translation: "bsb" }],
-  ["John 6:26-7:2", "en", { href: "/en/bible/read?p=john.6.26-7.2", translation: "bsb" }],
-  ["John 6:53,55", "en", { href: "/en/bible/read?p=john.6.53,55", translation: "bsb" }],
-  ["John 6:53; juan 6:53", "en", { href: "/en/bible/john/6#v-53", translation: "bsb" }],
+  ["john 6:53; gal 1", "en", { href: "/en/bible/read?p=john.6.53;gal.1", translation: "web-c" }],
+  ["John 3-5", "en", { href: "/en/bible/read?p=john.3-5", translation: "web-c" }],
+  ["John 6:26-7:2", "en", { href: "/en/bible/read?p=john.6.26-7.2", translation: "web-c" }],
+  ["John 6:53,55", "en", { href: "/en/bible/read?p=john.6.53,55", translation: "web-c" }],
+  ["John 6:53; juan 6:53", "en", { href: "/en/bible/john/6#v-53", translation: "web-c" }],
+  ["Matthew 16:18", "en", { href: "/en/bible/matthew/16#v-18", translation: "web-c" }],
+  ["Mateo 16:18", "es", { href: "/es/biblia/mateo/16#v-18", translation: "rv1909" }],
+  ["Tobías 1", "es", { href: "/es/biblia/tobias/1", translation: "dra" }],
+  ["Tobit 1", "en", { href: "/en/bible/tobit/1", translation: "web-c" }],
   ["Foo 1", "es", null],
   ["John 99", "es", null],
 ];
@@ -216,6 +262,46 @@ for (const [text, wrong] of mustFail) {
     failures.push(`must-fail fixture matched: ${text}`);
 }
 
+const states = [
+  ["Juan 6:53", "es", ["valid"]],
+  ["Jua", "es", ["forming"]],
+  ["1 Co", "es", ["valid"]],
+  ["1 Corin", "es", ["forming"]],
+  ["Primera de Cori", "es", ["forming"]],
+  ["xyz", "es", ["dead"]],
+  ["Juan 6:", "es", ["forming"]],
+  ["Juan 99", "es", ["dead"]],
+  ["Juan 2", "es", ["valid"]],
+  ["1 Corintios 17", "es", ["dead"]],
+  ["Juan 6:7", "es", ["valid"]],
+  ["Juan 6:72", "es", ["dead"]],
+  ["Juan 6:53-5", "es", ["forming"]],
+  ["Juan 6:53-7", "es", ["forming"]],
+  ["Juan 6:53-7:", "es", ["forming"]],
+  ["Juan 6:53-30", "es", ["dead"]],
+  ["Juan 6:53-", "es", ["valid"]],
+  ["Juan 6:53,5", "es", ["valid"]],
+  ["Juan 6:53:", "es", ["dead"]],
+  ["Juan 3-", "es", ["forming"]],
+  ["Juan 21-", "es", ["dead"]],
+  ["Gén 1:1-G", "es", ["forming"]],
+  ["Gén 1:1-Éx", "es", ["dead"]],
+  ["Judas 3:", "es", ["dead"]],
+  ["53", "es", ["dead"]],
+  ["1", "es", ["forming"]],
+  ["Juan 6:50; 5", "es", ["valid", "valid"]],
+  ["Juan 6:50; 99", "es", ["valid", "dead"]],
+  ["Juan 6; 2", "es", ["valid", "valid"]],
+  ["Juan 6; 22", "es", ["valid", "dead"]],
+  ["Tobías 1", "es", ["valid"]],
+  ["Juan 6:53; Gálat", "es", ["valid", "forming"]],
+];
+for (const [text, language, expected] of states) {
+  const actual = checkReferences(text, lookupStructure(language)).map((checked) => checked.state);
+  if (JSON.stringify(actual) !== JSON.stringify(expected))
+    failures.push(`state ${JSON.stringify(text)}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+}
+
 if (existsSync(join(root, "data", "corpus", "bibles", "rv1909.json"))) {
   for (const id of translationIds) {
     const raw = JSON.parse(readFileSync(join(root, "data", "corpus", "bibles", `${id}.json`), "utf8"));
@@ -236,5 +322,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `bible reference: ${parsing.length} parse fixtures, ${languages.length} language, ${routes.length} route, ${tokens.length} token, ${mustFail.length} must-fail`,
+  `bible reference: ${parsing.length} parse fixtures, ${languages.length} language, ${routes.length} route, ${tokens.length} token, ${states.length} state, ${mustFail.length} must-fail`,
 );

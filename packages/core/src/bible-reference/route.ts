@@ -4,7 +4,7 @@ import { bibleSegments } from "@doctrina/core/bible-segments";
 import type { BookId, NameLanguage } from "@doctrina/core/bible-reference/names";
 import type { ParsedPart, RawRange } from "@doctrina/core/bible-reference/parse";
 import type { Position, ResolvedPassage } from "@doctrina/core/bible-reference/resolve";
-import { translationForLanguage } from "@doctrina/core/bible-reference/language";
+import { lookupTranslation, translationForLanguage } from "@doctrina/core/bible-reference/language";
 
 export type ReaderRoute = {
   kind: "reader";
@@ -66,7 +66,7 @@ export function parseRouteTokens(tokens: string): ParsedPart[] {
       const rest = match[2] ?? "";
       const ranges = rangesOf(rest);
       if (!ranges) return { source, error: "bad-locator" };
-      return { source, passage: { book, language: "both", ranges } };
+      return { source, passage: { book, language: "both", ranges, inherited: "none" } };
     });
 }
 
@@ -97,10 +97,11 @@ function rangesOf(rest: string): RawRange[] | null {
 
 export function routeFor(passages: ResolvedPassage[], language: NameLanguage): Route {
   const active = passages.filter((passage) => !passage.duplicate);
-  const translation = translationForLanguage(language);
   if (active.length === 0) return null;
 
   const [only] = active;
+  const translation =
+    active.length === 1 && only ? lookupTranslation(language, only.book) : translationForLanguage(language);
   const onlySpan = only?.spans[0];
   if (only && active.length === 1 && onlySpan && only.spans.length === 1) {
     const book = getBibleBook(only.book);
@@ -128,7 +129,8 @@ export function routeFor(passages: ResolvedPassage[], language: NameLanguage): R
       };
     }
     if (book && only.kind === "verses" && sameChapter(from, to)) {
-      const href = `${bibleChapterHref(language, book, from.chapter)}#v-${from.verse}`;
+      const verses = from.verse === to.verse ? `${from.verse}` : `${from.verse}-${to.verse}`;
+      const href = `${bibleChapterHref(language, book, from.chapter)}#v-${verses}`;
       return {
         kind: "reader",
         href,

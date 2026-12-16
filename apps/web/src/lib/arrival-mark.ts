@@ -1,23 +1,28 @@
 const holdMs = 2000;
 
-let current: { element: HTMLElement; timer: number } | null = null;
+let current: { elements: HTMLElement[]; timer: number } | null = null;
 
-export function markArrival(element: HTMLElement): void {
+function unmark(elements: HTMLElement[]) {
+  for (const element of elements) element.removeAttribute("data-marked");
+}
+
+export function markArrival(target: HTMLElement | HTMLElement[]): void {
+  const elements = Array.isArray(target) ? target : [target];
   if (current) {
     clearTimeout(current.timer);
-    current.element.removeAttribute("data-marked");
+    unmark(current.elements);
   }
-  element.dataset.marked = "";
+  for (const element of elements) element.dataset.marked = "";
   const timer = window.setTimeout(() => {
-    element.removeAttribute("data-marked");
+    unmark(elements);
     current = null;
   }, holdMs);
-  current = { element, timer };
+  current = { elements, timer };
 }
 
 export function clearArrival(): void {
   if (!current) return;
   clearTimeout(current.timer);
-  current.element.removeAttribute("data-marked");
+  unmark(current.elements);
   current = null;
 }
