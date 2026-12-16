@@ -1,6 +1,6 @@
 # Bible passage lookup (BibleGateway style)
 
-Status: tanda 1 done in the clone (reference parser and resolver, tests, no UI); tanda 2 (proposal Artifact) not started. Owner: Pedro. Launched 2026-11-10 by the coordinator `doctrina-cc`. Brief: `~/doctrina-research-prompts/bible-lookup-parser-and-proposal.md`.
+Status: built 2026-12-16 (parser in `packages/core/src/bible-reference/`, search box in `apps/web/src/features/shell/`, stacked view `apps/web/src/app/[lang]/bible/read/`). The sections below up to «BibleGateway reference» describe tanda 1 of 2026-11-10; where they disagree with DECISIONS 2026-12-15/16 (English opens the WEB, context inheritance after `;`, `missing-context`, ranges in the hash as `#v-26-53`), DECISIONS and the code win.
 
 ## State
 

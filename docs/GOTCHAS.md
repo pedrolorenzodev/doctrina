@@ -410,6 +410,8 @@ Traps that bite, and the why of every guard in the code. Format: **what** bites 
 
 ## Bible reference (2026-11-10)
 
+- **The search chips are drawn by hand, not by React.** · `.lk-chips` is an empty `div` that `renderChips` (`lookup-chips.ts`) fills, so chips can keep a leaving animation and update in place; React must never render children into it, and its height is animated by `animateHeight`, which measures `getBoundingClientRect` (not `scrollHeight`, which rounds and made the block snap 0.5 px at the end). · `lookup-block.tsx`, `lookup-chips.ts`.
+- **A stacked passage is the real reader.** · Each passage block renders `ReaderBody` with `passage` set, which hides the chapter title extras and the «Leído» marker and wraps the verses not asked for in `lookup-collapse`; only the unit in view is `active`, so only its verse panel, toolbar and «Tus notas» are live, as in the stream. · `passage-stack.tsx`, `chapter-text.tsx`, `reader-body.tsx`.
 - **Roman numerals collide with book names.** · `I Sa` (1 Samuel) keyed without digits becomes `isa`, the key of Isaiah; the table then throws at load. Roman numerals are turned into digits before the key is built (`ordinalsToDigits`). · `apps/web/src/content/bible-reference/names.ts`.
 - **A bare book name is not a passage on BibleGateway.** · `John` and `Jude` open a keyword search there; the app opens chapter 1 (Pedro's rule), so a bare name must go through `resolveReferences`, not through BibleGateway's behaviour. · `route.ts`, `resolve.ts`.
 - **One-chapter books: `Jude 3` is a verse, `Jude 1` is the chapter.** · Multi-chapter books read a bare number as a chapter. The rule is in the resolver, not in the table. · `resolve.ts`.

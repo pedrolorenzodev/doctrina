@@ -113,6 +113,7 @@ Scale (desktop → ≤720 px). `font-variation-settings: "opsz" n` as listed; da
 | `--spacing-section` | 140px → 96px (≤720) | between sections listed in the right-edge ruler only («Mucho aire», v2 note 11) |
 | `--container-col` | 720px | reading column (60–75 characters) |
 | `--container-wide` | 1040px | sections that use the width (02, 04 sources, 09); 06 sections with a side column |
+| `--container-stack` | 1000px | the stacked passages page (rail 200 + 48 + text); its blocks stay at `--container-col` below 900 px of content |
 | `--container-reader-wide` | 1100px | reader column when «Latín · original» is «Al lado» (two columns of 720 → 1fr 1fr, gap 40) |
 | `--spacing-panel` | 400px | reader side panel (= citation window width) |
 | `--spacing-ask` | clamp(380px, 30vw, 520px) | the ask drawer (30 % of the window) |
@@ -125,6 +126,7 @@ Scale (desktop → ≤720 px). `font-variation-settings: "opsz" n` as listed; da
 | `--text-reader-title` · `--text-reader-title-mobile` | 44px / 1.08 · 34px | reader title (`PageHeader size="reader"`) |
 | `--text-division` · `--text-reader-foot-title` | 12px · 22px | division number in the margin · «Edición y licencia» heading |
 | `--spacing-reader-strip` · `--spacing-reader-arrival` | 51px (43px below 640) · 33px | height of the reader strip · air under it where an arriving verse lands (strip + 33 = 140px from the top at ≥ 640) |
+| `--spacing-lookup-row` · `--spacing-lookup-row-touch` | 28px · 36px | height of a chip and of «Enter abre» / «Tab completa» under the search field (touch screens use the second) |
 | `--shadow-swatch` · `--shadow-swatch-current` · `--container-undo` | inset 1px ring · the 2px panel gap and 1.5px ink ring · 100vw − 2rem | colour dot (12 px) and its current ring · the undo bar's maximum width (utilities `undo-position`, `undo-motion`: 24 px from the bottom or 10 px under the top bar below 640, opacity and 6 px in 150 ms) |
 | `--text-dialog-title` | 23px/1.25 | the delete dialog's title («Borrar» in `danger`) |
 | `--text-note-line` · `--text-note-text` · `--text-note-meta` · `--text-note-row` | 13.5px/1.45 · 16.5px/1.55 · 12.5px · 16px/1.5 | note editor: the reference line · the textarea · its footer · a note row in the panel |
@@ -543,3 +545,9 @@ Rejected by Pedro:
 ### Sources catalogue (2026-11-07; Pedro's B/C direction, implementation awaiting visual approval)
 
 The Sources page uses the existing `PageMain rail` frame, type `SegmentedFilter` in a horizontally scrollable strip, compact shared `YearsRuler` below it and chronological entries with the work, author when recorded, date, type and cited bibliography. No recognition field. Search/sort/undated controls move into the sticky rail at wide widths; entries use the index's full-rail columns and shared `flipList` behavior. The compact ruler packs the complete catalogue so filtering only changes mark visibility, never its height after measuring the track. Following Pedro’s 2026-11-08 review, Sources bars are 6 px tall and at least 10 px wide, with 14 px row pitch and collision spacing calculated from track width; the home ruler retains its original geometry. Source rows have 12 px horizontal inset. The sort chevron sits 12 px from the edge and the search clear action uses `IconButton` hover/focus feedback. Hover/focus connects rows and marks; periods and the native keyboard/touch year window filter the list. No new tokens or curves. Native ink selection and review metadata replace the prototype's outdated neutral selection and catalogue. Details and deliberate differences: `docs/features/sources-screen.md`.
+
+## Bible lookup (2026-12-16, Artifact 6zY5dTSvroMykTqkV8oLuE, variant G and «Riel»)
+
+- **Search box:** `lookup-field` (grey book completion over the input, accepted part fades in 220 ms) and `lookup-block` under the field (chips 13.5 ui 500, 28 px rows, 36 on touch; «Enter abre» / «Tab completa» at the right, 12.5 ink-3; height animated 260 ms `ease-reveal`, interruptible; a chip is born in 260 ms, 30 ms apart up to 3, leaves in 150 ms, flashes `accent-weak` when it turns complete, its digits tick in 180 ms; dashed border for a part still being written, `danger` when it cannot become a passage; a 6 px `rule-2` link joins chips of the same book; more than six fold into five and «+N más»). Rows «Abrir … en el lector» / «Leer N pasajes juntos» come first; problems read «… Probar <fix>» with `lookup-fix`.
+- **Stacked passages page:** `lookup-stack` (the typed passages at 0.6 opacity, then the sticky list of passages 34 px buttons, `aria-current` on the one being read; one line and a chevron below 640 px); a block per passage is the reader itself; `lookup-collapse` (380 ms `ease-reveal`) hides the verses not asked for and `lookup-gap` marks a gap with «…»; «Leer el capítulo completo» opens them and draws a 2 px ink bar on the asked verses (`lookup-requested`); from 900 px of content width the reference sits in a 200 px sticky rail.
+
