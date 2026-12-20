@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ActionLink } from "@/components/ui/action";
 import { Chevron } from "@/components/ui/chevron";
 import type { ChapterWordView, WordView } from "@/content/get-chapter-word-view";
@@ -123,6 +123,7 @@ export function PanelWords({ locale, book, bookName, chapter, verse, text }: Pan
   const [data, setData] = useState<ChapterWordView | null>(() => loadedChapterWords(locale, book, chapter));
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const details = useRef(new Map<number, HTMLDivElement>());
+  const list = useRef<HTMLUListElement>(null);
   const started = useRef(new WeakSet<HTMLElement>());
   const transliteration = useSyncExternalStore(subscribeTransliteration, getTransliteration, serverTransliteration);
 
@@ -137,6 +138,23 @@ export function PanelWords({ locale, book, bookName, chapter, verse, text }: Pan
   }, [locale, book, chapter]);
 
   const words = data?.verses[String(verse)] ?? [];
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const mark = () => {
+      for (const row of element.querySelectorAll<HTMLElement>("[data-word-row]")) {
+        const original = row.querySelector<HTMLElement>("[data-word-original]");
+        const column = parseFloat(getComputedStyle(row).gridTemplateColumns);
+        if (!original || !column) continue;
+        row.toggleAttribute("data-long", original.scrollWidth > column + 0.5);
+      }
+    };
+    mark();
+    const observer = new ResizeObserver(mark);
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+
   if (!data || words.length === 0) return null;
   const lang = data.language === "grc" ? "grc" : "hbo";
   const toggle = (index: number) => {
@@ -153,26 +171,31 @@ export function PanelWords({ locale, book, bookName, chapter, verse, text }: Pan
 
   return (
     <>
-      <ul aria-label={text.list} className="m-0 list-none border-b border-rule p-0">
+      <ul ref={list} aria-label={text.list} className="m-0 list-none border-b border-rule p-0">
         {words.map((word, index) => (
           <li key={`${index}-${word.g}`} className="border-t border-rule">
             <button
               type="button"
               aria-expanded={open.has(index)}
               onClick={() => toggle(index)}
+              data-word-row=""
               className="group/word word-row min-h-11 w-full cursor-pointer rounded-4 border-0 bg-transparent px-1.5 py-2.25 text-left transition-colors duration-150 ease-standard hover:bg-hover"
             >
-              <span lang={lang} className="text-word-original text-ink">
+              <span
+                lang={lang}
+                data-word-original=""
+                className="text-word-original text-ink group-data-long/word:col-span-2"
+              >
                 {word.g}
               </span>
-              <span className="font-body text-word-gloss font-light text-ink-2">
+              <span className="font-body text-word-gloss font-light text-ink-2 group-data-long/word:col-start-2 group-data-long/word:row-start-2">
                 <span lang={word.english ? "en" : undefined}>{word.gloss}</span>
                 {transliteration === "on" ? (
                   <small className="ml-2.5 font-ui text-label text-ink-3">{word.t}</small>
                 ) : null}
                 {word.english ? <small className="ml-2.5 font-ui text-label text-ink-3">{text.english}</small> : null}
               </span>
-              <Chevron className="justify-self-end text-ink-3 transition-transform duration-200 ease-standard group-aria-expanded/word:rotate-90" />
+              <Chevron className="justify-self-end text-ink-3 transition-transform duration-200 ease-standard group-aria-expanded/word:rotate-90 group-data-long/word:col-start-3 group-data-long/word:row-start-1" />
             </button>
             <div
               ref={(element) => {

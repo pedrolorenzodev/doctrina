@@ -37,7 +37,10 @@ cat > "$plist" <<PLIST
 </dict></plist>
 PLIST
 launchctl bootstrap "gui/$(id -u)" "$plist"
-sleep 6
+for _ in $(seq 60); do
+  curl -s -o /dev/null "http://127.0.0.1:$port/es" && break
+  sleep 1
+done
 
 token="$(sed -n 's/^PRIVATE_ACCESS_TOKEN=//p' "$config/env")"
 jar="$(mktemp)"

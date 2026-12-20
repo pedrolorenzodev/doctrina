@@ -21,6 +21,7 @@ import { TransliterationScript } from "@/features/words/transliteration-script";
 import { TransliterationSwitch } from "@/features/words/transliteration-switch";
 import { WordFiltersProvider } from "@/features/words/word-filters";
 import { currentLocale } from "@/lib/current-locale";
+import { spanishEditionName } from "@/lib/spanish-edition";
 import type { CitationView } from "@/lib/citation-view";
 import type { Locale } from "@doctrina/core/locale";
 
@@ -162,8 +163,8 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
     data.senses.length > 0 ? data.senses : data.entry ? [{ n: "", text: data.entry, example: null, places: [] }] : [];
   const sections = [
     { id: "top", label: data.lemma },
-    { id: "where", label: labels.where.title },
     { id: "means", label: labels.means.title },
+    { id: "where", label: labels.where.title },
     ...(data.forms.length > 0 ? [{ id: "forms", label: labels.forms.title }] : []),
     { id: "places", label: labels.places.title },
     { id: "fathers", label: labels.fathers.title },
@@ -218,20 +219,6 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
             </dl>
           </header>
 
-          <Section id="where" title={labels.where.title} wide>
-            <p className="m-0 mt-4.5 font-head text-section-heading font-normal text-ink opsz-24">
-              {greek ? labels.where.corpusNew : labels.where.corpusOld}
-            </p>
-            <p className="m-0 mt-1 mb-5.5 text-ui-xs text-ink-3">{labels.where.subtitle}</p>
-            <BookRows
-              columns={columns[data.language].map((group) =>
-                group.map((id) => ({ id, label: labels.where.groups[id] })),
-              )}
-              books={data.books}
-            />
-            <p className="m-0 mt-3.5 text-ui-xs text-ink-3">{labels.where.tip}</p>
-          </Section>
-
           <Section
             id="means"
             title={labels.means.title}
@@ -252,6 +239,20 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
             {greek && data.hasSenseList && data.entry ? (
               <OriginalEntry entry={data.entry} show={labels.means.original} hide={labels.means.hideOriginal} />
             ) : null}
+          </Section>
+
+          <Section id="where" title={labels.where.title} wide>
+            <p className="m-0 mt-4.5 font-head text-section-heading font-normal text-ink opsz-24">
+              {greek ? labels.where.corpusNew : labels.where.corpusOld}
+            </p>
+            <p className="m-0 mt-1 mb-5.5 text-ui-xs text-ink-3">{labels.where.subtitle}</p>
+            <BookRows
+              columns={columns[data.language].map((group) =>
+                group.map((id) => ({ id, label: labels.where.groups[id] })),
+              )}
+              books={data.books}
+            />
+            <p className="m-0 mt-3.5 text-ui-xs text-ink-3">{labels.where.tip}</p>
           </Section>
 
           {data.forms.length > 0 ? (
@@ -294,7 +295,11 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
                   text={labels.places}
                 />
                 <p className="m-0 mt-3.5 max-w-175 text-ui-xs leading-normal text-ink-3">
-                  {locale === "es" ? labels.places.note : labels.places.noteEnglish}
+                  {locale === "es"
+                    ? spanishEditionName
+                      ? labels.places.noteEdition.replace("{edition}", edition)
+                      : labels.places.note
+                    : labels.places.noteEnglish}
                 </p>
               </>
             ) : (

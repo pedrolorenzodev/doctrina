@@ -16,6 +16,7 @@ import {
 } from "@/content/get-words";
 import type { LexiconEntry, VerseWord, WordLanguage, WordOccurrence } from "@doctrina/core/model/words";
 import { parseLabel } from "@/content/parse-label";
+import { spanishEditionAbbreviation, spanishEditionName } from "@/lib/spanish-edition";
 import type { Locale } from "@doctrina/core/locale";
 import { transliterateGreek } from "@doctrina/core/transliterate-greek";
 
@@ -153,7 +154,10 @@ const groupOfBook: Record<string, WordGroup> = {
 const caseOrder = "NGDAV";
 const numberOrder = "SP";
 
-const editionName: Record<Locale, string> = { es: "Reina-Valera 1909", en: "Berean Standard Bible" };
+const spanishExamples = spanishEditionName
+  ? [spanishEditionName, spanishEditionAbbreviation && `(${spanishEditionAbbreviation})`].filter(Boolean).join(" ")
+  : "Reina-Valera 1909";
+const editionName: Record<Locale, string> = { es: spanishExamples, en: "Berean Standard Bible" };
 
 function partIndex(word: VerseWord, language: WordLanguage, id: string): number {
   const parts = language === "grc" ? word.s.split(" + ") : word.s.split("/");
