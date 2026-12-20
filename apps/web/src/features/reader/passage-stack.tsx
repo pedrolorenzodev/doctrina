@@ -225,6 +225,27 @@ export function PassageStack({ items, query, text, panel, deuteroNotice, numberi
   }, [expanded]);
 
   useEffect(() => {
+    const stack = root.current;
+    const strip = document.querySelector<HTMLElement>("[data-reader-strip]");
+    if (!stack || !strip) return;
+    const align = () => {
+      const edges = strip.getBoundingClientRect();
+      const column = stack.getBoundingClientRect();
+      stack.style.setProperty("--lk-pull-left", `${Math.max(0, column.left - edges.left)}px`);
+      stack.style.setProperty("--lk-pull-right", `${Math.max(0, edges.right - column.right)}px`);
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(strip);
+    observer.observe(stack);
+    document.addEventListener("transitionend", align);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("transitionend", align);
+    };
+  }, []);
+
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -282,7 +303,7 @@ export function PassageStack({ items, query, text, panel, deuteroNotice, numberi
         aria-label={text.list}
         data-expanded={expanded ? "" : undefined}
         data-overflows={overflows ? "" : undefined}
-        className="lk-nav -mx-4 px-4 sm:-mx-8 sm:px-8 md:-mx-18 md:px-18 lg:-mx-22 lg:px-22 texture-layer"
+        className="lk-nav texture-layer"
       >
         <div className="lk-nav-row">
           <div ref={list} className="lk-nav-list">
