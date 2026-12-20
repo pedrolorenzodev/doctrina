@@ -26,6 +26,7 @@ import {
 import { NoteEditor } from "@/features/reader/note-editor";
 import { clearNoteWords, markNoteWords } from "@/features/reader/note-words";
 import { PanelNotes } from "@/features/reader/panel-notes";
+import { FolderPicker, type FolderPickerText } from "@/features/reader/folder-picker";
 import type { PanelSection } from "@/features/reader/panel-sections";
 import { PanelTranslations } from "@/features/reader/panel-translations";
 import { PanelNumbering } from "@/features/reader/panel-numbering";
@@ -39,7 +40,7 @@ import { useSecondMode, useSecondTranslation, useSideRoom } from "@/features/rea
 import type { Locale } from "@doctrina/core/locale";
 import { chooseSecondTranslation } from "@/lib/second-translation";
 import { chooseTranslation } from "@/lib/translation-choice";
-import { useUndo } from "@/features/reader/use-undo";
+import { useUndo } from "@/lib/use-undo";
 import { readerPanelFrom, VersePanel } from "@/features/reader/verse-panel";
 import { nbspBeforeDigits } from "@/lib/locator";
 import { clippedQuote, openNoteEvent, type Note, type NoteDraft, type OpenNoteDetail } from "@doctrina/core/notes";
@@ -78,7 +79,7 @@ type ReaderBodyProps = {
       cardForeign: string;
       delete: DeleteNoteText;
       removed: string;
-    };
+    } & FolderPickerText;
     bookName: string;
     chapter: number;
     verseReference: string;
@@ -344,6 +345,9 @@ export function ReaderBody({
                     onSave={notes.save}
                     onClose={notes.close}
                     onDelete={() => (editor.noteId ? setDeleting(editor.noteId) : notes.close())}
+                    folders={
+                      <FolderPicker text={panel.notes} value={notes.folderIdsOf} onChange={notes.setFolderIds} />
+                    }
                   />
                 ) : null}
                 <PanelNotes notes={verseNotes} dateLabel={dateLabel} onOpen={notes.openExisting} />

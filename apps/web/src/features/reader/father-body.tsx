@@ -14,6 +14,7 @@ import { clearNoteWords, markNoteWords } from "@/features/reader/note-words";
 import { NoteEditor } from "@/features/reader/note-editor";
 import { NoteMarkers } from "@/features/reader/note-markers";
 import { PanelNotes } from "@/features/reader/panel-notes";
+import { FolderPicker, type FolderPickerText } from "@/features/reader/folder-picker";
 import type { ReaderSelection, VerseRange } from "@/features/reader/read-selection";
 import { closedAskDrawer, fieldOnOpen, getAskDrawer, openAskDrawer, subscribeAskDrawer } from "@/lib/ask-drawer";
 import { SelectionToolbar } from "@/features/reader/selection-toolbar";
@@ -21,7 +22,7 @@ import { useChapterHighlights } from "@/features/reader/use-chapter-highlights";
 import { useChapterNotes } from "@/features/reader/use-chapter-notes";
 import { useKeepTopVerse } from "@/features/reader/use-keep-top-verse";
 import { useSecondTranslation, useSideRoom } from "@/features/reader/use-second-translation";
-import { useUndo } from "@/features/reader/use-undo";
+import { useUndo } from "@/lib/use-undo";
 import { readerPanelFrom, VersePanel } from "@/features/reader/verse-panel";
 import { YourNotesPanel, type YourNotesText } from "@/features/reader/your-notes-panel";
 import {
@@ -79,7 +80,7 @@ type FatherBodyProps = {
       cardForeign: string;
       delete: DeleteNoteText;
       removed: string;
-    };
+    } & FolderPickerText;
     toolbar: Omit<Parameters<typeof SelectionToolbar>[0]["text"], "highlight">;
     yourNotes: YourNotesText;
     shortCitation: string;
@@ -598,6 +599,7 @@ export function FatherBody({ workId, views, defaultId, locale, panel }: FatherBo
             onSave={notes.save}
             onClose={notes.close}
             onDelete={() => (editor.noteId ? setDeleting(editor.noteId) : notes.close())}
+            folders={<FolderPicker text={panel.notes} value={notes.folderIdsOf} onChange={notes.setFolderIds} />}
           />
         ) : null}
         <PanelNotes

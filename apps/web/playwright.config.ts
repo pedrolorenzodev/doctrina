@@ -5,7 +5,7 @@ const port = Number(process.env.E2E_PORT ?? 3100);
 
 const hasCorpus = existsSync("../../data/corpus/bibles/rv1909.json");
 const hasWords = existsSync("../../data/site/words/manifest.json");
-const needsCorpus = ["**/reader-*.spec.ts", "**/father-reader.spec.ts"];
+const needsCorpus = ["**/reader-*.spec.ts", "**/father-reader.spec.ts", "**/notes-page*.spec.ts"];
 const needsWords = ["**/words-*.spec.ts", "**/reader-panel-words.spec.ts"];
 
 export default defineConfig({

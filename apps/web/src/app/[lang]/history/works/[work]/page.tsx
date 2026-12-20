@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
 import { NeighborLinks } from "@/components/neighbor-links";
 import { PageMain } from "@/components/page-main";
-import { neighborsOfWork, workName } from "@/content/father-work-links";
+import { englishEditionAbbreviation, neighborsOfWork, workName } from "@/content/father-work-links";
 import { getFatherWork, getFatherWorks, type FatherWork } from "@/content/get-father-works";
 import { getSpanishFatherWork } from "@/content/get-father-works-es";
 import { fatherWorkHref, fathersIndexHref } from "@/content/routes";
@@ -55,7 +55,6 @@ export default async function FatherWorkRoute({ params }: PageProps<"/[lang]/his
       .replace("{translator}", edition.translator)
       .replace("{year}", String(edition.year));
   const firstTranslator = work.edition.translator.split(/,| and /)[0] ?? work.edition.translator;
-  const surname = firstTranslator.trim().split(" ").pop() ?? firstTranslator;
   const panel = {
     text: { ...labels.panel, label: labels.fatherWork.panelLabel },
     highlight: labels.highlight,
@@ -134,7 +133,7 @@ export default async function FatherWorkRoute({ params }: PageProps<"/[lang]/his
       : []),
     {
       id: "en",
-      abbreviation: `${surname} ${work.edition.year}`,
+      abbreviation: englishEditionAbbreviation(work.edition),
       displayName: firstTranslator,
       language: "en" as const,
     },

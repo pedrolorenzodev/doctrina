@@ -16,6 +16,7 @@ import { trapTab } from "@/lib/focus";
 import { boxWithin, travelMark, visibleRow } from "@/features/shell/tree-motion";
 import { prefersReducedMotion, setBranch } from "@/lib/branch-motion";
 import { pageTreeCarry, subscribeNever } from "@/lib/tree-carry";
+import { getNotes, subscribeNotes } from "@/lib/note-store";
 
 type SidebarText = {
   navLabel: string;
@@ -203,7 +204,11 @@ function TreeItem({
             {...flags}
           >
             <span>{node.label}</span>
-            {node.count ? <span className="ml-auto text-ui-2xs text-ink-3 tabular-nums">{node.count}</span> : null}
+            {node.liveCount ? (
+              <NotesCount />
+            ) : node.count ? (
+              <span className="ml-auto text-ui-2xs text-ink-3 tabular-nums">{node.count}</span>
+            ) : null}
           </Link>
         ) : (
           <button type="button" data-label-toggle className={`${entryClassName} cursor-pointer`} {...flags}>
@@ -485,4 +490,13 @@ export function Sidebar({ groups, text }: SidebarProps) {
       </aside>
     </>
   );
+}
+
+function NotesCount() {
+  const count = useSyncExternalStore(
+    subscribeNotes,
+    () => getNotes().length,
+    () => 0,
+  );
+  return count > 0 ? <span className="ml-auto text-ui-2xs text-ink-3 tabular-nums">{count}</span> : null;
 }

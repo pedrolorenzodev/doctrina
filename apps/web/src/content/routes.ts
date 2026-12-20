@@ -61,6 +61,10 @@ export function sourcesHref(locale: Locale): string {
   return `/${locale}/${locale === "es" ? "fuentes" : "sources"}`;
 }
 
+export function myNotesHref(locale: Locale): string {
+  return `/${locale}/${locale === "es" ? "mis-notas" : "my-notes"}`;
+}
+
 export function glossaryHref(locale: Locale): string {
   return `/${locale}/${glossarySegments[locale]}`;
 }
@@ -251,6 +255,7 @@ export function spanishRewrites() {
     { source: currentHref("es", ":current"), destination: currentRoute("es", ":current") },
     { source: wordHref("es", ":word"), destination: wordRoute("es", ":word") },
     { source: sourcesHref("es"), destination: "/es/sources" },
+    { source: myNotesHref("es"), destination: "/es/my-notes" },
     { source: glossaryHref("es"), destination: "/es/glossary" },
     { source: glossaryTermHref("es", ":term"), destination: "/es/glossary/:term" },
     ...doctrineRewrites(),

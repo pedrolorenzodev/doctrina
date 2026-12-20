@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { escapePriority, registerEscape } from "@/lib/escape-stack";
 
 type NoteEditorText = {
@@ -19,6 +19,7 @@ type NoteEditorProps = {
   onSave: (text: string) => void;
   onClose: () => void;
   onDelete: () => void;
+  folders?: ReactNode;
 };
 
 const saveDelayMs = 400;
@@ -34,6 +35,7 @@ export function NoteEditor({
   onSave,
   onClose,
   onDelete,
+  folders,
 }: NoteEditorProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const timer = useRef(0);
@@ -107,6 +109,7 @@ export function NoteEditor({
           {text.deleteNote}
         </button>
       </div>
+      {folders}
     </div>
   );
 }

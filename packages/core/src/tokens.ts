@@ -642,6 +642,30 @@ export const type = {
     fontFamily: "ui",
     fontWeight: 400,
   },
+  itemNote: {
+    fontSize: 18,
+    lineHeight: 28,
+    fontFamily: "body",
+    fontWeight: 400,
+  },
+  itemVerse: {
+    fontSize: 15.5,
+    lineHeight: 25,
+    fontFamily: "body",
+    fontWeight: 300,
+  },
+  itemHighlight: {
+    fontSize: 17.5,
+    lineHeight: 28,
+    fontFamily: "body",
+    fontWeight: 300,
+  },
+  notesEmpty: {
+    fontSize: 18,
+    lineHeight: 29,
+    fontFamily: "body",
+    fontWeight: 300,
+  },
   noteRow: {
     fontSize: 16,
     lineHeight: 24,
@@ -1066,6 +1090,10 @@ export const cssOnly = {
     at390x844: 320,
   },
   containerUndo: {
+    css: "calc(100vw - 2rem)",
+    at390x844: 358,
+  },
+  containerMenu: {
     css: "calc(100vw - 2rem)",
     at390x844: 358,
   },

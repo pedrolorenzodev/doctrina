@@ -168,3 +168,9 @@ export function neighborsOfWork(
 export function workName(id: string, locale: Locale, unlisted?: string): string {
   return unlisted !== undefined && !hasItemName(id) ? unlisted : itemName(id, locale);
 }
+
+export function englishEditionAbbreviation(edition: { translator: string; year: number }): string {
+  const firstTranslator = edition.translator.split(/,| and /)[0] ?? edition.translator;
+  const surname = firstTranslator.trim().split(" ").pop() ?? firstTranslator;
+  return `${surname} ${edition.year}`;
+}

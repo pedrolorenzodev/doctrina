@@ -14,6 +14,7 @@ export type Note = {
   text: string;
   createdAt: number;
   updatedAt: number;
+  folderIds?: string[] | undefined;
 };
 
 export type NoteDraft = {

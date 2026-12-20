@@ -3,6 +3,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant verse-back (html[data-verse-back] &);
 @custom-variant passage-pending (html[data-passage-pending] &);
+@custom-variant my-notes-empty (html[data-my-notes="empty"] &);
 @custom-variant verse-wide (@media (min-width: 1100px));
 @custom-variant verse-narrow (@media (max-width: 420px));
 
@@ -258,6 +259,14 @@
   --text-note-text: 16.5px;
   --text-note-text--line-height: 1.55;
   --text-note-meta: 12.5px;
+  --text-item-note: 18px;
+  --text-item-note--line-height: 1.55;
+  --text-item-verse: 15.5px;
+  --text-item-verse--line-height: 1.6;
+  --text-item-highlight: 17.5px;
+  --text-item-highlight--line-height: 1.6;
+  --text-notes-empty: 18px;
+  --text-notes-empty--line-height: 1.6;
   --text-note-row: 16px;
   --text-note-row--line-height: 1.5;
   --text-picker-option: 14.5px;
@@ -307,6 +316,7 @@
   --container-entries: 870px;
   --container-drawer: min(320px, 86vw);
   --container-undo: calc(100vw - 2rem);
+  --container-menu: calc(100vw - 2rem);
 
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
@@ -3683,4 +3693,15 @@ html[data-transliteration="off"] [data-transliteration] {
 
 html[data-simplifier-reveal] [data-simplifier-mark] {
   opacity: 1;
+}
+
+@utility note-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px 22px;
+  align-items: start;
+
+  @media (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

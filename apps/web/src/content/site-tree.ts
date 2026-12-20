@@ -33,6 +33,7 @@ import {
   earlyChristiansHref,
   earlyChristiansRoute,
   glossaryHref,
+  myNotesHref,
   sourcesHref,
   traditionHref,
   traditionRoute,
@@ -52,6 +53,7 @@ export type TreeNode = {
   count?: number | undefined;
   chapters?: { base: string; count: number; name: string } | undefined;
   soon?: true | undefined;
+  liveCount?: "notes" | undefined;
 };
 
 export type TreeGroup = {
@@ -145,6 +147,7 @@ export type TreeText = {
     | "reformation"
     | "glossary"
     | "sources"
+    | "myNotes"
     | "ot"
     | "deutero"
     | "nt",
@@ -392,6 +395,12 @@ export function buildSiteTree(
           ...leaf("reference/sources", text.tree.sources, sourceCount),
           href: sourcesHref(locale),
           route: `/${locale}/sources`,
+        },
+        {
+          ...leaf("reference/my-notes", text.tree.myNotes),
+          href: myNotesHref(locale),
+          route: `/${locale}/my-notes`,
+          liveCount: "notes",
         },
       ],
     },

@@ -7,6 +7,7 @@ import {
   earlyChristiansHref,
   glossaryHref,
   sourcesHref,
+  myNotesHref,
   glossaryTermHref,
   objectionHref,
   objectionsHref,
@@ -58,6 +59,7 @@ export function languageSwitchHref(
   if (swapped) return swapped;
   const target = availability[to];
   if (pathname === sourcesHref(from)) return target.sources ? sourcesHref(to) : null;
+  if (pathname === myNotesHref(from)) return myNotesHref(to);
   if (pathname.startsWith(wordHref(from, ""))) return wordHref(to, pathname.slice(wordHref(from, "").length));
   if (isWithin(pathname, glossaryHref(from)) && target.glossary)
     return pathname === glossaryHref(from)

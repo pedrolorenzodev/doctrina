@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { getNotes, noNotes, setNotes, subscribeNotes } from "@/lib/note-store";
+import { folderIdsOf, setNoteFolders, type Folder } from "@doctrina/core/folders";
 import {
   createNote,
   draftOf,
@@ -21,7 +22,7 @@ type Options = {
 
 const currentTime = () => Date.now();
 
-export type Editing = { draft: NoteDraft; noteId: string | null; session: number };
+export type Editing = { draft: NoteDraft; noteId: string | null; session: number; folderIds: string[] };
 
 export function useChapterNotes({ translationId, book, chapter, removedMessage, showUndo }: Options) {
   const notes = useSyncExternalStore(subscribeNotes, getNotes, () => noNotes);
@@ -36,7 +37,8 @@ export function useChapterNotes({ translationId, book, chapter, removedMessage, 
     if (editing.noteId === null) {
       if (text.trim() === "") return;
       const id = crypto.randomUUID();
-      setNotes([...list, createNote(editing.draft, { ...key, translationId }, text, now, id)]);
+      const created = createNote(editing.draft, { ...key, translationId }, text, now, id);
+      setNotes([...list, editing.folderIds.length > 0 ? { ...created, folderIds: editing.folderIds } : created]);
       setEditing((current) => (current?.session === editing.session ? { ...current, noteId: id } : current));
       return;
     }
@@ -101,13 +103,13 @@ export function useChapterNotes({ translationId, book, chapter, removedMessage, 
     at: (verse: number): Note[] => notesAtVerse(notes, key, verse),
     openNew: (draft: NoteDraft) => {
       setSessions((count) => count + 1);
-      setEditing({ draft, noteId: null, session: sessions + 1 });
+      setEditing({ draft, noteId: null, session: sessions + 1, folderIds: [] });
     },
     openExisting: (note: Note) => {
       const draft = draftOf(note);
       if (!draft) return;
       setSessions((count) => count + 1);
-      setEditing({ draft, noteId: note.id, session: sessions + 1 });
+      setEditing({ draft, noteId: note.id, session: sessions + 1, folderIds: [] });
     },
     close: () => setEditing(null),
     save,
@@ -118,5 +120,18 @@ export function useChapterNotes({ translationId, book, chapter, removedMessage, 
       setEditing(null);
     },
     current: editing?.noteId ? (notes.find((note) => note.id === editing.noteId) ?? null) : null,
+    folderIdsOf: (folders: Folder[]): string[] => {
+      if (!editing) return [];
+      const saved = editing.noteId ? notes.find((note) => note.id === editing.noteId) : undefined;
+      return saved ? folderIdsOf(saved, folders) : editing.folderIds;
+    },
+    setFolderIds: (folderIds: string[]) => {
+      if (!editing) return;
+      if (editing.noteId) {
+        setNotes(setNoteFolders(getNotes(), editing.noteId, folderIds));
+        return;
+      }
+      setEditing((current) => (current?.session === editing.session ? { ...current, folderIds } : current));
+    },
   };
 }
