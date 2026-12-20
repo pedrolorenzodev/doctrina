@@ -4,6 +4,7 @@ Traps that bite, and the why of every guard in the code. Format: **what** bites 
 
 ## Next.js and tooling
 
+- **`line-clamp-*` together with `block` does not clamp.** · Both set `display`, and `block` wins, so the text shows whole. Seen 2026-12-20 on the note previews (cards, verse panel, «Tus notas»). · Never pair a `line-clamp-*` with a `display` utility on the same element; other `line-clamp-* block` spans remain in the reader (place lines, highlight rows) and may not clamp either.
 - **Crawler href substrings can retain entire HTML documents.** · On Node 24, keeping regex capture strings as map keys made the expanded crawl reach the default 4 GiB heap limit after 9,000 fetches. Decoding ampersands with `replace` does not necessarily detach a substring. `Buffer.from(...).toString("utf8")` creates an independent href string; a 200-document reproduction retained 47.73 MiB before and 0.27 MiB after. Keep this copy when changing the parser. · `tools/qa/crawl.mjs`; measured 2026-11-08, details in `docs/features/dead-links.md`.
 
 - **`tsc --noEmit` alone fails with `Cannot find name 'LayoutProps'`** on a clean clone or after deleting `.next`. · Next generates the global route types (`LayoutProps`, `PageProps`) into `.next/types`. · `package.json` → `typecheck` runs `next typegen` first; always use `npm run typecheck`.

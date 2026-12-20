@@ -1,5 +1,7 @@
 import { getBibleBook, type BibleBook } from "@doctrina/core/bible-books";
 import { defaultEditionId } from "@/content/bible/default-edition";
+import { contentKeysOf } from "@/content/bible/spanish-text";
+import { spanishEdition } from "@/lib/spanish-edition";
 import { getEditions } from "@/content/bible/editions";
 import { translationMeta } from "@doctrina/core/bible/translation-meta";
 import { getChapterUses, type VerseUse } from "@/content/get-verse-uses";
@@ -63,6 +65,13 @@ export async function getReaderChapter(locale: Locale, bookId: string, chapter: 
     book.id,
     chapter,
     reference.verses.map((entry) => entry.verse),
+    defaultId === spanishEdition
+      ? (verse) =>
+          (contentKeysOf(`${book.id}.${chapter}.${verse}`) ?? []).map((key): [number, number] => {
+            const [, at = "0", number = "0"] = key.split(".");
+            return [Number(at), Number(number)];
+          })
+      : undefined,
   );
   return { book, chapter, defaultId, views, previous: reference.previous, next: reference.next, wordCounts, uses };
 }

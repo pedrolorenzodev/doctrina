@@ -92,6 +92,7 @@ export async function getChapterUses(
   book: string,
   chapter: number,
   verses: number[],
+  pointsOf: (verse: number) => [number, number][] = (verse) => [[chapter, verse]],
 ): Promise<Record<string, VerseUse[]>> {
   const pages = await pagesOf(locale);
   if (pages.length === 0) return {};
@@ -106,12 +107,13 @@ export async function getChapterUses(
   };
   const result: Record<string, VerseUse[]> = {};
   for (const verse of verses) {
-    const point: Point = [bookOrder.indexOf(book), chapter, verse];
+    const points: Point[] = pointsOf(verse).map(([at, number]) => [bookOrder.indexOf(book), at, number]);
     const uses: VerseUse[] = [];
     for (const page of pages) {
       for (const section of sectionIds) {
         const hit = page.found.find(
-          (entry) => entry.section === section && entry.ranges.some((range) => covers(range, point)),
+          (entry) =>
+            entry.section === section && entry.ranges.some((range) => points.some((point) => covers(range, point))),
         );
         if (!hit) continue;
         const subject = doctrineName(locale, page.doctrine);

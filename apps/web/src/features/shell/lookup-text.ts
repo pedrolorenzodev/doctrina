@@ -3,10 +3,12 @@ import type { ChipModel } from "@/features/shell/lookup-chips";
 import { translationForLanguage } from "@doctrina/core/bible-reference/language";
 import { bookName, type LookupItem, type LookupQuery } from "@doctrina/core/bible-reference/lookup";
 import { translationMeta } from "@doctrina/core/bible/translation-meta";
+import { editionForLanguage, spanishEdition, spanishEditionName } from "@/lib/spanish-edition";
 
 export type LookupText = UiText["search"]["lookup"];
 
 export function translationName(id: string): string {
+  if (id === spanishEdition && spanishEditionName) return spanishEditionName;
   return translationMeta[id]?.displayName ?? id;
 }
 
@@ -69,7 +71,9 @@ export function problemMessage(item: LookupItem, query: LookupQuery, text: Looku
 
 export function liveMessage(query: LookupQuery, text: LookupText): string {
   const found = query.passages.length;
-  const translation = translationName(query.route?.translation ?? translationForLanguage(query.language));
+  const translation = translationName(
+    editionForLanguage(query.route?.translation ?? translationForLanguage(query.language), query.language),
+  );
   let extra = "";
   const inherited = query.items.find((item) => item.passage && inheritedDesc(item, query, text));
   if (inherited) extra += `. «${inherited.source}»: ${inheritedDesc(inherited, query, text)}`;

@@ -38,6 +38,7 @@ import {
   type AskScript,
 } from "@/features/reader-ai/ask-script";
 import { getLive, noLiveAnswers, putLiveAnswer, subscribeLive } from "@/features/reader-ai/live-answers";
+import { AskOff } from "@/features/reader-ai/ask-off";
 import { quoteViews } from "@/features/reader-ai/quote-views";
 import type { Scope } from "@/features/reader-ai/scope-control";
 import { wordMarks } from "@/features/reader-ai/script";
@@ -62,6 +63,7 @@ type ReaderAskProps = {
 };
 
 const realChat = process.env.NEXT_PUBLIC_AI_CHAT === "real";
+const offOwner = process.env.NEXT_PUBLIC_AI_CHAT === "off" ? (process.env.NEXT_PUBLIC_AI_OFF_OWNER ?? "") : null;
 const showMs = 200;
 const verseLead = 2;
 const hideMs = 120;
@@ -427,22 +429,26 @@ function AskLayer({
       >
         {(opening) => (
           <div key={`${opening}-${conversation.serial}`} data-ask-content="" className="flex min-h-0 flex-1 flex-col">
-            <Chat
-              text={text.chat}
-              chapter={chapter}
-              scope={scope}
-              scopeNames={scopeNames}
-              notesOn={notesOn}
-              pill={pill}
-              handlers={handlers}
-              onScopeFix={() => setScope("fathers")}
-              onMarks={() => markWords(wordMarks, Number(Object.keys(wordMarks)[0]))}
-              onAsk={clearWords}
-              onPillGo={goToPill}
-              chapterSource={`${edition?.name ?? ""}, ${chapter}`}
-              restored={conversation.restored}
-              live={liveChat}
-            />
+            {offOwner !== null ? (
+              <AskOff text={text.off} owner={offOwner} />
+            ) : (
+              <Chat
+                text={text.chat}
+                chapter={chapter}
+                scope={scope}
+                scopeNames={scopeNames}
+                notesOn={notesOn}
+                pill={pill}
+                handlers={handlers}
+                onScopeFix={() => setScope("fathers")}
+                onMarks={() => markWords(wordMarks, Number(Object.keys(wordMarks)[0]))}
+                onAsk={clearWords}
+                onPillGo={goToPill}
+                chapterSource={`${edition?.name ?? ""}, ${chapter}`}
+                restored={conversation.restored}
+                live={liveChat}
+              />
+            )}
           </div>
         )}
       </AskDrawer>

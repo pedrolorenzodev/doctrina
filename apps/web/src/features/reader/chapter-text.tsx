@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Fragment, type ReactNode, type RefObject } from "react";
 import type { BibleVerse, ChapterStructure } from "@doctrina/core/model/bible";
 import type { Segment } from "@doctrina/core/highlights";
@@ -64,6 +65,7 @@ export function ChapterText({
 }: ChapterTextProps) {
   const paragraphStarts = new Set(structure?.paragraphs);
   const headingAt = new Map(structure?.sections.map((section) => [section.from, section.title]));
+  const parallelsAt = new Map(structure?.sections.map((section) => [section.from, section.parallels ?? []]));
   const side = second?.mode === "side";
   const renderVerse = (verse: BibleVerse) => (
     <Fragment key={verse.verse}>
@@ -75,6 +77,18 @@ export function ChapterText({
           {headingAt.get(verse.verse)}
         </h3>
       ) : null}
+      {(parallelsAt.get(verse.verse) ?? []).length > 0 ? (
+        <p
+          data-section-parallels=""
+          className={`-mt-1 mb-3 flex flex-wrap gap-x-3.5 gap-y-1 font-ui text-ui-sm leading-snug text-ink-3 ${second?.mode === "side" ? "col-span-2" : ""}`}
+        >
+          {parallelsAt.get(verse.verse)!.map((passage) => (
+            <Link key={passage.label} href={passage.href} className="link-source hit-44">
+              {passage.label}
+            </Link>
+          ))}
+        </p>
+      ) : null}
       <p
         id={`${idPrefix}v-${verse.verse}`}
         data-paragraph-start={paragraphStarts.has(verse.verse) || undefined}
@@ -83,7 +97,7 @@ export function ChapterText({
       >
         <span className="mb-0.5 flex min-h-6 items-center gap-2 font-ui text-division font-normal text-ink-3 tabular-nums md:contents">
           <span className="md:absolute md:verse-number-top md:-left-13 md:w-14 md:indent-0 md:text-right">
-            {verse.verse}
+            {verse.label ?? verse.verse}
           </span>
           {noteMarkOf(verse.verse) ? (
             <NoteMarkers

@@ -1,4 +1,6 @@
 import { buildCitationView } from "@/content/citation-view";
+import { spanishVerseText } from "@/content/bible/spanish-text";
+import { spanishEditionAbbreviation } from "@/lib/spanish-edition";
 import { expandSegment, sortedVerseKeys } from "@/content/expand-verses";
 import { formatVerseRef } from "@/content/format-verse";
 import type { GradeDefinition, GradeLine, Objection, TraditionPage } from "@doctrina/core/model/page";
@@ -36,7 +38,10 @@ export function buildVerseView(segments: string[], registry: Registry, locale: L
   const sorted = sortedVerseKeys(Object.keys(registry.verses));
   const verses = segments.flatMap((segment) => expandSegment(segment, sorted));
   const reference = formatVerseRef(segments, locale);
-  const quote = verses.map((key) => registry.verses[key]?.text ?? "").join(" ");
+  const quote = verses
+    .map((key) => (locale === "es" ? spanishVerseText(key) : null) ?? registry.verses[key]?.text ?? "")
+    .join(" ");
+  const edition = (locale === "es" && spanishEditionAbbreviation) || text.citation.scriptureEdition;
   return {
     id: verseViewId(segments),
     kind: text.citation.scriptureKind,
@@ -49,7 +54,7 @@ export function buildVerseView(segments: string[], registry: Registry, locale: L
     note: null,
     date: null,
     externalLink: null,
-    copyText: `«${quote}» ${reference} (${text.citation.scriptureEdition})`,
+    copyText: `«${quote}» ${reference} (${edition})`,
     fullSource: false,
   };
 }

@@ -2,6 +2,8 @@ import "server-only";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
 import { getBibleBook } from "@doctrina/core/bible-books";
 import { getBibleVerse } from "@/content/get-bible";
+import { spanishVerseText } from "@/content/bible/spanish-text";
+import { spanishEdition } from "@/lib/spanish-edition";
 import { getEditions } from "@/content/bible/editions";
 import { formatVerseRef } from "@/content/format-verse";
 import type { ApologistLayer, ScripturePassage, TraditionPage } from "@doctrina/core/model/page";
@@ -67,8 +69,9 @@ async function block(
   for (let n = from; n <= to; n += 1) {
     const text: Record<string, string> = {};
     for (const edition of editions) {
-      const verse = await getBibleVerse(edition.id, book, chapter, n);
-      text[edition.id] = (verse?.text ?? "").replace(/\s+/g, " ").trim();
+      const mapped = edition.id === spanishEdition ? spanishVerseText(`${book}.${chapter}.${n}`) : null;
+      const verse = mapped === null ? await getBibleVerse(edition.id, book, chapter, n) : null;
+      text[edition.id] = (mapped ?? verse?.text ?? "").replace(/\s+/g, " ").trim();
     }
     verses.push({ n, text, focus: focus.has(`${book}.${chapter}.${n}`) });
   }

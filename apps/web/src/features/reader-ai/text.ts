@@ -17,6 +17,7 @@ export type AskText = {
     where: string;
     scopes: { chapter: string; bible: string; fathers: string; all: string };
   };
+  off: { title: string; note: string; button: string; sending: string; sent: string; failed: string };
   chat: {
     empty: string;
     emptyNote: string;
@@ -84,6 +85,14 @@ export const askText: Record<Locale, AskText> = {
       where: "Dónde busca",
       scopes: { chapter: "{chapter}", bible: "Biblia", fathers: "Padres", all: "Todo el corpus" },
     },
+    off: {
+      title: "Preguntar todavía no está habilitado",
+      note: "Esta función responde preguntas sobre el capítulo con la Biblia, los Padres y los documentos de cada tradición. {owner} la puede habilitar en esta edición.",
+      button: "Avisarle a {owner} que la habilite",
+      sending: "Avisando…",
+      sent: "Listo: {owner} ya recibió el aviso.",
+      failed: "No se pudo enviar el aviso. Probá de nuevo en un rato.",
+    },
     chat: {
       empty: "Pregunta sobre {where}",
       emptyNote: "Con los textos que guarda Doctrina: la Biblia, los Padres y los documentos de cada tradición.",
@@ -150,6 +159,14 @@ export const askText: Record<Locale, AskText> = {
       green: "green",
       where: "Where it searches",
       scopes: { chapter: "{chapter}", bible: "Bible", fathers: "Fathers", all: "Whole corpus" },
+    },
+    off: {
+      title: "Ask is not enabled yet",
+      note: "It answers questions about the chapter with the Bible, the Fathers and each tradition's documents. {owner} can enable it in this edition.",
+      button: "Ask {owner} to enable it",
+      sending: "Sending…",
+      sent: "Done: {owner} got the message.",
+      failed: "The message could not be sent. Try again in a while.",
     },
     chat: {
       empty: "Ask about {where}",

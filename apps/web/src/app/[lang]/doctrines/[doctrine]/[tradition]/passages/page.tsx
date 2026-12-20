@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { spanishEdition } from "@/lib/spanish-edition";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CitationProvider } from "@/components/citation-window/citation-context";
@@ -90,7 +91,7 @@ export default async function PassagesRoute({
         <PassagesView
           data={data}
           dataBase={`/${locale}/doctrines/${doctrine}/${tradition}/passages/data`}
-          defaultEdition={locale === "es" ? "rv1909" : "bsb"}
+          defaultEdition={locale === "es" ? (spanishEdition ?? "rv1909") : "bsb"}
           labels={page.passages}
           text={text.doctrine.passagesPage}
         />

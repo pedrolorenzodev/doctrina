@@ -1,14 +1,20 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { bibleVersification, normalizeBibleFile, type BibleRow } from "@doctrina/core/bible/normalize-bible";
+import {
+  bibleVersification,
+  normalizeBibleFile,
+  type BibleRow,
+  type DisplayOverride,
+} from "@doctrina/core/bible/normalize-bible";
 import type { BibleSource } from "@/content/bible/bible-source";
 import { sortChapters } from "@doctrina/core/bible/chapter-neighbors";
 import { redSpansOf } from "@doctrina/core/bible/red-letters";
 import { localDataDir } from "@/content/local-data-dir";
-import type { BibleTranslation, ChapterStructure, ChapterSummary } from "@doctrina/core/model/bible";
+import { lookupQuery } from "@doctrina/core/bible-reference/lookup";
+import type { BibleTranslation, ChapterStructure, ChapterSummary, ParallelPassage } from "@doctrina/core/model/bible";
 import type { Locale } from "@doctrina/core/locale";
 
-type StructureEntry = { s?: [number | string, string][]; p?: (number | string)[] };
+type StructureEntry = { s?: [number | string, string, ...unknown[]][]; p?: (number | string)[] };
 
 type SourceEntry = {
   id: string;
@@ -23,6 +29,22 @@ type SourceEntry = {
 
 function readManifest(path: string): Promise<SourceEntry[]> {
   return readFile(path, "utf8").then((text) => JSON.parse(text) as SourceEntry[]);
+}
+
+const bookAtStart = /^((?:\d )?\p{Lu}\p{Ll}*)\s/u;
+
+function parallelPassages(labels: unknown): ParallelPassage[] {
+  if (!Array.isArray(labels)) return [];
+  let book = "";
+  return labels.flatMap((label): ParallelPassage[] => {
+    if (typeof label !== "string") return [];
+    book = bookAtStart.exec(label)?.[1] ?? book;
+    const query = (bookAtStart.test(label) ? label : `${book} ${label}`)
+      .replace(/(\d+),(\d+)/g, "$1:$2")
+      .replace(/(\d)\.(\d)/g, "$1,$2");
+    const href = lookupQuery(query, "es").route?.href;
+    return href ? [{ label, href }] : [];
+  });
 }
 
 export function createLocalBibleSource(): BibleSource {
@@ -74,9 +96,19 @@ export function createLocalBibleSource(): BibleSource {
   function rows(translationId: string): Promise<BibleRow[]> {
     let pending = loaded.get(translationId);
     if (!pending) {
-      pending = readFile(join(localDataDir, "corpus", "bibles", `${translationId}.json`), "utf8").then((text) => {
-        // TODO: lettered verses (Esth 1,1a) and a chapter 0 (Sirach prologue) are left out until the reader models them.
-        const { rows: parsed, errors } = normalizeBibleFile(translationId, JSON.parse(text) as Record<string, string>);
+      const bibles = join(localDataDir, "corpus", "bibles");
+      pending = Promise.all([
+        readFile(join(bibles, `${translationId}.json`), "utf8"),
+        readFile(join(bibles, `${translationId}.display.json`), "utf8").then(
+          (text) => JSON.parse(text) as Record<string, DisplayOverride>,
+          () => ({}),
+        ),
+      ]).then(([text, display]) => {
+        const { rows: parsed, errors } = normalizeBibleFile(
+          translationId,
+          JSON.parse(text) as Record<string, string>,
+          display,
+        );
         if (errors.length > 0) throw new Error(errors.slice(0, 5).join("\n"));
         return parsed;
       });
@@ -112,20 +144,38 @@ export function createLocalBibleSource(): BibleSource {
       const phrases = await redPhrases(translationId);
       return (await rows(translationId))
         .filter((row) => row.book === book && row.chapter === chapter)
+        .sort((a, b) => a.position - b.position)
         .map((row) => {
           const spans = redSpansOf(row.text, phrases[`${book}.${chapter}.${row.verse}`] ?? []);
-          return spans.length > 0
-            ? { verse: row.verse, text: row.text, red: spans }
-            : { verse: row.verse, text: row.text };
-        })
-        .sort((a, b) => a.verse - b.verse);
+          return {
+            verse: row.verse,
+            text: row.text,
+            ...(spans.length > 0 ? { red: spans } : {}),
+            ...(row.label !== undefined ? { label: row.label } : {}),
+          };
+        });
     },
     async chapterStructure(translationId, book, chapter): Promise<ChapterStructure | null> {
       const entry = (await structureOf(translationId))[`${book}.${chapter}`];
       if (!entry) return null;
+      const byKey = new Map(
+        (await rows(translationId))
+          .filter((row) => row.book === book && row.chapter === chapter)
+          .map((row) => [row.key, row.verse]),
+      );
+      const idOf = (from: number | string): number | undefined =>
+        typeof from === "number" ? from : byKey.get(from.includes(".") ? from : `${book}.${chapter}.${from}`);
       return {
-        sections: (entry.s ?? []).flatMap(([from, title]) => (typeof from === "number" ? [{ from, title }] : [])),
-        paragraphs: (entry.p ?? []).filter((verse): verse is number => typeof verse === "number"),
+        sections: (entry.s ?? []).flatMap(([from, title, parallels]) => {
+          const id = idOf(from);
+          if (id === undefined) return [];
+          const passages = parallelPassages(parallels);
+          return [passages.length > 0 ? { from: id, title, parallels: passages } : { from: id, title }];
+        }),
+        paragraphs: (entry.p ?? []).flatMap((from) => {
+          const id = idOf(from);
+          return id === undefined ? [] : [id];
+        }),
       };
     },
     async verse(translationId, book, chapter, verse) {

@@ -15,6 +15,7 @@ import { flipList } from "@/lib/list-motion";
 import { downloadText, notesMarkdown } from "@/lib/notes-markdown";
 import type { NoteScope } from "@doctrina/core/notes";
 import { fold, fragmentAround, searchWords } from "@doctrina/core/search-match";
+import { notePreviewText } from "@doctrina/core/note-preview";
 
 export type YourNotesText = {
   button: string;
@@ -266,9 +267,9 @@ export function YourNotesPanel({
           {note.scope !== "source" && note.anchor ? ` «${note.anchor}»` : ""}
         </span>
         <span
-          className={`block whitespace-pre-line font-body text-note-row font-light text-ink-2 ${filtering ? "line-clamp-4" : "line-clamp-3"}`}
+          className={`font-body text-note-row font-light whitespace-pre-wrap wrap-break-word text-ink-2 ${filtering ? "line-clamp-7" : "line-clamp-6"}`}
         >
-          <Excerpt text={note.text} words={words} />
+          <Excerpt text={notePreviewText(note.text)} words={words} />
         </span>
         <span className="block text-note-meta text-ink-3 tabular-nums">
           {note.lost ? `${text.unplacedNote} ` : ""}

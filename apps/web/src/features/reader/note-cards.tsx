@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { notePreviewText } from "@doctrina/core/note-preview";
 
 export type NoteCard = { id: string; verse: number; place: string; text: string; date: string };
 
@@ -88,7 +89,9 @@ export function NoteCards({ label, cards, hidden, rootRef, topOf, onOpen, onPrev
           className="absolute top-(--note-top) left-0 block w-full cursor-pointer border-l border-rule-2 pt-1.5 pr-2 pb-2 pl-3.5 text-left transition-colors duration-150 ease-standard hover:border-accent focus-visible:border-accent data-preview:border-accent"
         >
           <span className="block text-ui-2xs text-ink-3">{card.place}</span>
-          <span className="line-clamp-2 block font-body text-note-card font-light text-ink-2">{card.text}</span>
+          <span className="line-clamp-6 font-body text-note-card font-light whitespace-pre-wrap wrap-break-word text-ink-2">
+            {notePreviewText(card.text)}
+          </span>
           <span className="mt-1 block text-ui-2xs text-ink-3 tabular-nums">{card.date}</span>
         </button>
       ))}

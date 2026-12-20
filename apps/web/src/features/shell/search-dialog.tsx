@@ -26,6 +26,7 @@ import {
   type LookupText,
 } from "@/features/shell/lookup-text";
 import { chooseTranslation } from "@/lib/translation-choice";
+import { editionForLanguage } from "@/lib/spanish-edition";
 import { getBibleBook } from "@doctrina/core/bible-books";
 import { bibleVerseHref } from "@doctrina/core/bible-routes";
 import {
@@ -415,7 +416,7 @@ function SearchPanel({ text, locale, lookupText }: SearchDialogProps) {
   function openLookup(found: LookupQuery, saved: string) {
     const route = found.route;
     if (!route) return;
-    chooseTranslation(route.translation);
+    chooseTranslation(editionForLanguage(route.translation, found.language));
     rememberLookup(saved.trim());
     hide(false);
     const target = new URL(route.href, location.origin);
@@ -469,7 +470,7 @@ function SearchPanel({ text, locale, lookupText }: SearchDialogProps) {
       return;
     }
     if (row.kind === "lookup-verse") {
-      if (lookup.route) chooseTranslation(lookup.route.translation);
+      if (lookup.route) chooseTranslation(editionForLanguage(lookup.route.translation, lookup.language));
       rememberLookup(query.trim());
       hide(false);
       router.push(row.href);
@@ -649,7 +650,7 @@ function SearchPanel({ text, locale, lookupText }: SearchDialogProps) {
             const pointer = () => setSelected(index);
             if (row.kind === "lookup-open") {
               const single = lookup.passages.length === 1 && lookup.route?.kind === "reader";
-              const translation = translationName(lookup.route?.translation ?? "");
+              const translation = translationName(editionForLanguage(lookup.route?.translation ?? "", lookup.language));
               const first = lookup.passages[0];
               return single && first ? (
                 <ActionRow

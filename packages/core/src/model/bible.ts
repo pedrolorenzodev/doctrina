@@ -11,9 +11,14 @@ export type BibleTranslation = {
   displayName?: string;
 };
 
-export type BibleVerse = { verse: number; text: string; red?: [number, number][] };
+export type BibleVerse = { verse: number; text: string; red?: [number, number][]; label?: string };
 
-export type ChapterStructure = { sections: { from: number; title: string }[]; paragraphs: number[] };
+export type ParallelPassage = { label: string; href: string };
+
+export type ChapterStructure = {
+  sections: { from: number; title: string; parallels?: ParallelPassage[] }[];
+  paragraphs: number[];
+};
 
 export type ChapterRef = { book: string; chapter: number };
 

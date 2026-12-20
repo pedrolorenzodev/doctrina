@@ -203,13 +203,14 @@ export function ReaderBody({
     showUndo: undoState.show,
   });
 
+  const printedOf = (id: number) => selected.verses.find((entry) => entry.verse === id)?.label ?? String(id);
   const referenceOf = (first: number, last: number) =>
     (first === last ? panel.verseReference : panel.verseRange)
       .replace("{book}", panel.bookName)
       .replace("{chapter}", String(panel.chapter))
-      .replace("{verse}", String(first))
-      .replace("{from}", String(first))
-      .replace("{to}", String(last));
+      .replace("{verse}", printedOf(first))
+      .replace("{from}", printedOf(first))
+      .replace("{to}", printedOf(last));
   const plainReference = verse === null ? "" : referenceOf(verse, verse);
   const reference = nbspBeforeDigits(plainReference);
   const citation = panel.shortCitation
@@ -656,7 +657,7 @@ export function ReaderBody({
             onClose={close}
             link={() => `${location.origin}${href}#v-${verse}`}
             detail={
-              verse === null
+              verse === null || selected.verses.some((entry) => entry.verse === verse && entry.label !== undefined)
                 ? undefined
                 : {
                     href: `${href}/${verse}`,

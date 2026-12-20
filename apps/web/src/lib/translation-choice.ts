@@ -1,4 +1,6 @@
-export const translationStorageKey = "doctrina-translation";
+import { spanishEdition } from "@/lib/spanish-edition";
+
+export const translationStorageKey = spanishEdition ? `doctrina-translation:${spanishEdition}` : "doctrina-translation";
 
 let chosen: string | null = null;
 
