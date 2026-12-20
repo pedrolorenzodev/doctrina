@@ -23,6 +23,7 @@ import { quotes as scriptedQuotes } from "@/features/reader-ai/quotes";
 import { ReaderAsk } from "@/features/reader-ai/reader-ask";
 import { bibleChapters } from "@/features/reader-ai/quotes";
 import { askText } from "@/features/reader-ai/text";
+import { deuterocanonNotice } from "@/content/bible/default-edition";
 import { currentLocale } from "@/lib/current-locale";
 import { locales, type Locale } from "@doctrina/core/locale";
 import { leanBuild } from "@/lib/lean-build";
@@ -137,7 +138,7 @@ export default async function ChapterRoute({ params }: PageProps<"/[lang]/bible/
           key={`${book.id}/${chapter}`}
           initial={loaded}
           chapterTitle={labels.chapterTitle}
-          deuteroNotice={labels.deuteroNotice}
+          deuteroNotice={await deuterocanonNotice(locale, labels)}
           numberingNote={labels.numberingNote}
           firstCrumbs={
             <>

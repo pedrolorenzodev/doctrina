@@ -8,13 +8,30 @@ import { localDataDir } from "@/content/local-data-dir";
 import type { BibleTranslation, ChapterStructure, ChapterSummary } from "@doctrina/core/model/bible";
 import type { Locale } from "@doctrina/core/locale";
 
-type StructureEntry = { s: [number, string][]; p: number[] };
+type StructureEntry = { s?: [number | string, string][]; p?: (number | string)[] };
 
-type SourceEntry = { id: string; lang: Locale; name: string; licence: string; canon: number };
+type SourceEntry = {
+  id: string;
+  lang: Locale;
+  name: string;
+  licence: string;
+  canon: number;
+  abbreviation?: string;
+  displayName?: string;
+  versification?: string;
+};
+
+function readManifest(path: string): Promise<SourceEntry[]> {
+  return readFile(path, "utf8").then((text) => JSON.parse(text) as SourceEntry[]);
+}
 
 export function createLocalBibleSource(): BibleSource {
-  const manifest = readFile(join(localDataDir, "sources", "bibles.json"), "utf8")
-    .then((text) => JSON.parse(text) as SourceEntry[])
+  const extraManifest = process.env.EXTRA_BIBLES_MANIFEST;
+  const manifest = Promise.all([
+    extraManifest ? readManifest(extraManifest) : Promise.resolve([]),
+    readManifest(join(localDataDir, "sources", "bibles.json")),
+  ])
+    .then(([extra, own]) => [...extra, ...own])
     .then(async (entries) => {
       const present = await Promise.all(
         entries.map((entry) =>
@@ -58,6 +75,7 @@ export function createLocalBibleSource(): BibleSource {
     let pending = loaded.get(translationId);
     if (!pending) {
       pending = readFile(join(localDataDir, "corpus", "bibles", `${translationId}.json`), "utf8").then((text) => {
+        // TODO: lettered verses (Esth 1,1a) and a chapter 0 (Sirach prologue) are left out until the reader models them.
         const { rows: parsed, errors } = normalizeBibleFile(translationId, JSON.parse(text) as Record<string, string>);
         if (errors.length > 0) throw new Error(errors.slice(0, 5).join("\n"));
         return parsed;
@@ -74,8 +92,10 @@ export function createLocalBibleSource(): BibleSource {
         language: entry.lang,
         name: entry.name,
         licence: entry.licence,
-        versification: bibleVersification[entry.id] ?? "",
+        versification: bibleVersification[entry.id] ?? entry.versification ?? "",
         bookCount: entry.canon,
+        ...(entry.abbreviation ? { abbreviation: entry.abbreviation } : {}),
+        ...(entry.displayName ? { displayName: entry.displayName } : {}),
       }));
     },
     async chapterIndex(translationId) {
@@ -103,7 +123,10 @@ export function createLocalBibleSource(): BibleSource {
     async chapterStructure(translationId, book, chapter): Promise<ChapterStructure | null> {
       const entry = (await structureOf(translationId))[`${book}.${chapter}`];
       if (!entry) return null;
-      return { sections: entry.s.map(([from, title]) => ({ from, title })), paragraphs: entry.p };
+      return {
+        sections: (entry.s ?? []).flatMap(([from, title]) => (typeof from === "number" ? [{ from, title }] : [])),
+        paragraphs: (entry.p ?? []).filter((verse): verse is number => typeof verse === "number"),
+      };
     },
     async verse(translationId, book, chapter, verse) {
       const row = (await rows(translationId)).find(

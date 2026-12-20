@@ -601,7 +601,8 @@ export const es = {
     next: "Capítulo siguiente",
     neighborsLabel: "Capítulo anterior y siguiente",
     deuteroNotice:
-      "Los católicos y los ortodoxos reciben estos libros como Escritura; los protestantes no los incluyen y los llaman apócrifos. Por ahora no hay una traducción al español: se leen en inglés.",
+      "Los católicos y los ortodoxos reciben estos libros como Escritura; los protestantes no los incluyen y los llaman apócrifos.",
+    deuteroNoticeEnglish: "Por ahora no hay una traducción al español: se leen en inglés.",
     foot: { title: "Edición y licencia", licence: "Licencia: {licence}" },
     licences: {
       rv1909: "Dominio público",

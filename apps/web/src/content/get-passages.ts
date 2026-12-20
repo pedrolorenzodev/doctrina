@@ -1,8 +1,8 @@
 import "server-only";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
 import { getBibleBook } from "@doctrina/core/bible-books";
-import { getBibleTranslations, getBibleVerse } from "@/content/get-bible";
-import { translationMeta, translationOrder } from "@doctrina/core/bible/translation-meta";
+import { getBibleVerse } from "@/content/get-bible";
+import { getEditions } from "@/content/bible/editions";
 import { formatVerseRef } from "@/content/format-verse";
 import type { ApologistLayer, ScripturePassage, TraditionPage } from "@doctrina/core/model/page";
 import { collectPageViews, verseLink } from "@/content/page-views";
@@ -83,14 +83,12 @@ async function block(
 }
 
 async function loadEditions(): Promise<PassageEdition[]> {
-  const available = await getBibleTranslations();
-  return translationOrder.flatMap((id) => {
-    const found = available.find((translation) => translation.id === id);
-    const meta = translationMeta[id];
-    return found && meta
-      ? [{ id, abbreviation: meta.abbreviation, name: meta.displayName, language: found.language }]
-      : [];
-  });
+  return (await getEditions()).map((edition) => ({
+    id: edition.id,
+    abbreviation: edition.abbreviation,
+    name: edition.displayName,
+    language: edition.language,
+  }));
 }
 
 function refLabels(passage: ScripturePassage, locale: Locale): string[] {

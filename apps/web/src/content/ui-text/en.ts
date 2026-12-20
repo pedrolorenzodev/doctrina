@@ -603,6 +603,7 @@ export const en: UiText = {
     neighborsLabel: "Previous and next chapter",
     deuteroNotice:
       "Catholics and Orthodox receive these books as Scripture; Protestants do not include them and call them apocrypha.",
+    deuteroNoticeEnglish: "",
     foot: { title: "Edition and licence", licence: "Licence: {licence}" },
     licences: {
       rv1909: "Public domain",

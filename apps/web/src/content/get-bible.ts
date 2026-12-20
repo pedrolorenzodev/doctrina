@@ -3,7 +3,7 @@ import { bibleBooks, getBibleBook } from "@doctrina/core/bible-books";
 import type { BibleSource, VerseRef } from "@/content/bible/bible-source";
 import { chapterNeighbors } from "@doctrina/core/bible/chapter-neighbors";
 import { createLocalBibleSource } from "@/content/bible/local-source";
-import { defaultTranslationId } from "@doctrina/core/bible/default-translation";
+import { defaultEditionId } from "@/content/bible/default-edition";
 import { createSupabaseBibleSource } from "@/content/bible/supabase-source";
 import type {
   BibleChapter,
@@ -72,12 +72,12 @@ export function getBibleChapterIndex(translationId: string): Promise<ChapterSumm
 }
 
 export async function getReadableChapters(locale: Locale): Promise<ChapterRef[]> {
-  const translationIds = new Set(bibleBooks.map((book) => defaultTranslationId(locale, book)));
+  const translationIds = new Set(bibleBooks.map((book) => defaultEditionId(locale, book)));
   const chapters: ChapterRef[] = [];
   for (const id of translationIds) {
     for (const { book, chapter } of await chapterIndex(id)) {
       const entry = getBibleBook(book);
-      if (entry && defaultTranslationId(locale, entry) === id) chapters.push({ book, chapter });
+      if (entry && defaultEditionId(locale, entry) === id) chapters.push({ book, chapter });
     }
   }
   return chapters;

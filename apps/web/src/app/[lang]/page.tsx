@@ -2,7 +2,7 @@ import { CitationProvider } from "@/components/citation-window/citation-context"
 import { PageHeader } from "@/components/page-header";
 import { PageMain } from "@/components/page-main";
 import { Section } from "@/components/section";
-import { translationMeta, translationOrder } from "@doctrina/core/bible/translation-meta";
+import { getEditions } from "@/content/bible/editions";
 import { bibleBooks, type BibleSection } from "@doctrina/core/bible-books";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
 import { getCitationViews } from "@/content/get-citation-views";
@@ -55,10 +55,10 @@ export default async function Home() {
       };
     }),
   );
-  const editions = translationOrder.map((id) => ({
-    id,
-    abbreviation: translationMeta[id]!.abbreviation,
-    name: translationMeta[id]!.displayName,
+  const editions = (await getEditions()).map((edition) => ({
+    id: edition.id,
+    abbreviation: edition.abbreviation,
+    name: edition.displayName,
   }));
   const bibleRows = bibleSections.map(({ section, label }) => {
     const books = bibleBooks.filter((book) => book.section === section);

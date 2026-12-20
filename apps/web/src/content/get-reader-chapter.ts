@@ -1,6 +1,7 @@
 import { getBibleBook, type BibleBook } from "@doctrina/core/bible-books";
-import { defaultTranslationId } from "@doctrina/core/bible/default-translation";
-import { translationMeta, translationOrder } from "@doctrina/core/bible/translation-meta";
+import { defaultEditionId } from "@/content/bible/default-edition";
+import { getEditions } from "@/content/bible/editions";
+import { translationMeta } from "@doctrina/core/bible/translation-meta";
 import { getChapterUses, type VerseUse } from "@/content/get-verse-uses";
 import { getChapterWordCounts } from "@/content/get-chapter-word-view";
 import { getBibleChapter, getBibleTranslations } from "@/content/get-bible";
@@ -32,7 +33,8 @@ export type ReaderChapter = {
 export async function getReaderChapter(locale: Locale, bookId: string, chapter: number): Promise<ReaderChapter | null> {
   const book = getBibleBook(bookId);
   if (!book) return null;
-  const defaultId = defaultTranslationId(locale, book);
+  const defaultId = defaultEditionId(locale, book);
+  const order = (await getEditions()).map((edition) => edition.id);
   const translations = await getBibleTranslations();
   const chapters = await Promise.all(
     translations.map((translation) => getBibleChapter(translation.id, book.id, chapter)),
@@ -43,8 +45,8 @@ export async function getReaderChapter(locale: Locale, bookId: string, chapter: 
       const meta = translationMeta[entry.translation.id];
       return {
         id: entry.translation.id,
-        abbreviation: meta?.abbreviation ?? entry.translation.id,
-        displayName: meta?.displayName ?? entry.translation.name,
+        abbreviation: meta?.abbreviation ?? entry.translation.abbreviation ?? entry.translation.id,
+        displayName: meta?.displayName ?? entry.translation.displayName ?? entry.translation.name,
         name: entry.translation.name,
         language: entry.translation.language,
         versification: entry.translation.versification,
@@ -52,7 +54,7 @@ export async function getReaderChapter(locale: Locale, bookId: string, chapter: 
         structure: entry.structure,
       };
     })
-    .sort((a, b) => translationOrder.findIndex((id) => id === a.id) - translationOrder.findIndex((id) => id === b.id));
+    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const reference = chapters.find((entry) => entry?.translation.id === defaultId);
   if (!reference) return null;
   const wordCounts = await getChapterWordCounts(book.id, chapter);

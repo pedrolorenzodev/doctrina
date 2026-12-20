@@ -1,6 +1,6 @@
 import { bibleBooks, getBibleBook, type BibleBook } from "@doctrina/core/bible-books";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
-import { defaultTranslationId } from "@doctrina/core/bible/default-translation";
+import { defaultEditionId } from "@/content/bible/default-edition";
 import { formatVerseRef } from "@/content/format-verse";
 import { getBibleVerse, getBibleVerseTexts } from "@/content/get-bible";
 import { strongNumber } from "@/content/get-chapter-word-view";
@@ -233,7 +233,7 @@ async function sensesOf(
     const [bookId = "", chapter = "0", verse = "0"] = osis.split(".");
     const book = bookOf(bookId);
     if (!book) return null;
-    const found = await getBibleVerse(defaultTranslationId(locale, book), bookId, Number(chapter), Number(verse));
+    const found = await getBibleVerse(defaultEditionId(locale, book), bookId, Number(chapter), Number(verse));
     const where = place(osis);
     return found && where ? { text: found.text.replace(/\s+/g, " ").trim(), ...where } : null;
   };
@@ -357,7 +357,7 @@ export async function getWordPage(locale: Locale, id: string, fromParam?: string
     for (const row of scan.values()) {
       const entry = getBibleBook(row.book);
       if (!entry) continue;
-      const translationId = defaultTranslationId(locale, entry);
+      const translationId = defaultEditionId(locale, entry);
       wanted.set(translationId, [
         ...(wanted.get(translationId) ?? []),
         { book: row.book, chapter: row.chapter, verse: row.verse },

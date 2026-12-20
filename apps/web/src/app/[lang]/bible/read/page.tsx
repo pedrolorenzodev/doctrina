@@ -13,6 +13,7 @@ import { ReaderStrip } from "@/features/reader/reader-strip";
 import { ReaderTextScript } from "@/features/reader/reader-text-script";
 import { RedNoticeScript } from "@/features/reader/red-notice-script";
 import { askText } from "@/features/reader-ai/text";
+import { deuterocanonNotice } from "@/content/bible/default-edition";
 import { currentLocale } from "@/lib/current-locale";
 import { getBibleBook } from "@doctrina/core/bible-books";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
@@ -202,7 +203,7 @@ export default async function PassagesRoute({ searchParams }: PageProps<"/[lang]
             query={query}
             text={stack}
             panel={readerPanelText(locale, ask)}
-            deuteroNotice={text.reader.deuteroNotice}
+            deuteroNotice={await deuterocanonNotice(locale, text.reader)}
             numberingNote={text.reader.numberingNote}
           />
         ) : (

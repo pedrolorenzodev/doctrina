@@ -7,6 +7,8 @@ export type BibleTranslation = {
   licence: string;
   versification: string;
   bookCount: number;
+  abbreviation?: string;
+  displayName?: string;
 };
 
 export type BibleVerse = { verse: number; text: string; red?: [number, number][] };

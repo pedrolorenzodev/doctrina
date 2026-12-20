@@ -7,9 +7,11 @@ web_service="gui/$(id -u)/dev.elpepo.doctrina-web"
 export PATH="$HOME/.nvm/versions/node/v24.22.1/bin:$PATH"
 
 launchctl bootout "$web_service" 2>/dev/null || true
+# GUARD: the navarra excludes keep the private edition out of the public copy (GOTCHAS).
 rsync -a --delete \
   --exclude .git --exclude node_modules --exclude .next --exclude /tmp --exclude .playwright-mcp \
   --exclude .env.local --exclude /logs --exclude /build.log \
+  --exclude '/data/corpus/bibles/navarra*' --exclude /data/raw/src/navarra \
   "$repo/" "$live/"
 cd "$live"
 npm ci --no-audit --no-fund
