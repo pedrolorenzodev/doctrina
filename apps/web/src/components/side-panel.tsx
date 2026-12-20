@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { escapePriority, registerEscape } from "@/lib/escape-stack";
 
@@ -13,6 +13,8 @@ type SidePanelProps = {
   variant?: "label" | "reference";
   from?: keyof typeof layouts;
   focusOnOpen?: boolean;
+  edge?: ReactNode;
+  scrollRef?: Ref<HTMLDivElement> | undefined;
   children: ReactNode;
 };
 
@@ -47,6 +49,8 @@ export function SidePanel({
   variant = "label",
   from = "lg",
   focusOnOpen = false,
+  edge = null,
+  scrollRef,
   children,
 }: SidePanelProps) {
   const panel = useRef<HTMLElement>(null);
@@ -74,6 +78,7 @@ export function SidePanel({
       data-side-panel
       className={`texture-layer panel-motion invisible fixed top-top right-0 bottom-0 z-35 flex w-panel translate-x-6 flex-col border-l border-rule bg-bg opacity-0 outline-none data-[open=true]:visible data-[open=true]:translate-x-0 data-[open=true]:opacity-100 ${layouts[from].panel} safe-bottom`}
     >
+      {edge}
       <span aria-hidden="true" className={`mx-auto mt-2 hidden h-1 w-7 rounded-2 bg-rule-2 ${layouts[from].grip}`} />
       <div className="flex min-h-reader-strip items-center justify-between gap-2 border-b border-rule py-1.5 pr-2.5 pl-5.5 text-ink-3">
         <span className={titleClassName[variant]}>{title}</span>
@@ -91,7 +96,7 @@ export function SidePanel({
           </svg>
         </IconButton>
       </div>
-      <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-5.5 pt-4.5 pb-10">
+      <div ref={scrollRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-5.5 pt-4.5 pb-10">
         {children}
       </div>
     </aside>

@@ -2,13 +2,14 @@ import type { MouseEvent } from "react";
 
 type NoteMarkersProps = {
   mark: string;
+  shifted?: boolean;
   previewed: boolean;
   hideLabel: boolean;
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
   onPreview: (on: boolean) => void;
 };
 
-export function NoteMarkers({ mark, previewed, hideLabel, onOpen, onPreview }: NoteMarkersProps) {
+export function NoteMarkers({ mark, shifted = false, previewed, hideLabel, onOpen, onPreview }: NoteMarkersProps) {
   return (
     <>
       <button
@@ -20,7 +21,7 @@ export function NoteMarkers({ mark, previewed, hideLabel, onOpen, onPreview }: N
         onClick={onOpen}
         onPointerEnter={() => onPreview(true)}
         onPointerLeave={() => onPreview(false)}
-        className="note-mark-in pointer-coarse:hit-44 inline-grid size-3.75 shrink-0 cursor-pointer place-items-center rounded-4 text-ink-3 transition-colors duration-150 ease-standard hover:text-accent data-preview:text-accent md:absolute md:note-pen-top md:left-3 md:-translate-y-1/2"
+        className={`note-mark-in pointer-coarse:hit-44 inline-grid size-3.75 shrink-0 cursor-pointer place-items-center rounded-4 text-ink-3 transition-colors duration-150 ease-standard hover:text-accent data-preview:text-accent md:absolute md:note-pen-top md:-translate-y-1/2 ${shifted ? "md:left-8.75" : "md:left-3"}`}
       >
         <svg
           width="15"

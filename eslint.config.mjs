@@ -96,6 +96,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     "apps/mobile/**",
     "apps/web/.next/**",
+    "apps/web/.next-commentary/**",
     ".vercel/**",
     "out/**",
     "build/**",

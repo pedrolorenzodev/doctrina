@@ -1,5 +1,5 @@
 import { access, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
   bibleVersification,
   normalizeBibleFile,
@@ -25,10 +25,33 @@ type SourceEntry = {
   abbreviation?: string;
   displayName?: string;
   versification?: string;
+  dir?: string;
 };
 
+const biblesDir = join(localDataDir, "corpus", "bibles");
+
 function readManifest(path: string): Promise<SourceEntry[]> {
-  return readFile(path, "utf8").then((text) => JSON.parse(text) as SourceEntry[]);
+  return readFile(path, "utf8").then((text) =>
+    (JSON.parse(text) as SourceEntry[]).map((entry) =>
+      entry.dir ? { ...entry, dir: resolve(dirname(path), entry.dir) } : entry,
+    ),
+  );
+}
+
+let extraEntries: Promise<SourceEntry[]> | null = null;
+
+export function extraBibleEditions(): Promise<{ id: string; dir: string }[]> {
+  const path = process.env.EXTRA_BIBLES_MANIFEST;
+  if (!path) return Promise.resolve([]);
+  extraEntries ??= readManifest(path).catch(() => []);
+  return extraEntries.then((entries) => entries.map((entry) => ({ id: entry.id, dir: entry.dir ?? biblesDir })));
+}
+
+export function chapterRowKeys(rows: BibleRow[], book: string, chapter: number): string[] {
+  return rows
+    .filter((row) => row.book === book && row.chapter === chapter)
+    .sort((a, b) => a.position - b.position)
+    .map((row) => row.key);
 }
 
 const bookAtStart = /^((?:\d )?\p{Lu}\p{Ll}*)\s/u;
@@ -57,7 +80,7 @@ export function createLocalBibleSource(): BibleSource {
     .then(async (entries) => {
       const present = await Promise.all(
         entries.map((entry) =>
-          access(join(localDataDir, "corpus", "bibles", `${entry.id}.json`)).then(
+          access(join(entry.dir ?? biblesDir, `${entry.id}.json`)).then(
             () => true,
             () => false,
           ),
@@ -65,6 +88,10 @@ export function createLocalBibleSource(): BibleSource {
       );
       return entries.filter((_, index) => present[index]);
     });
+  const fileOf = (translationId: string, suffix: string) =>
+    manifest.then((entries) =>
+      join(entries.find((entry) => entry.id === translationId)?.dir ?? biblesDir, `${translationId}${suffix}`),
+    );
   const loaded = new Map<string, Promise<BibleRow[]>>();
   const reds = new Map<string, Promise<Record<string, string[]>>>();
   const structures = new Map<string, Promise<Record<string, StructureEntry>>>();
@@ -72,10 +99,12 @@ export function createLocalBibleSource(): BibleSource {
   function structureOf(translationId: string): Promise<Record<string, StructureEntry>> {
     let pending = structures.get(translationId);
     if (!pending) {
-      pending = readFile(join(localDataDir, "corpus", "bibles", `${translationId}.structure.json`), "utf8").then(
-        (text) => JSON.parse(text) as Record<string, StructureEntry>,
-        () => ({}),
-      );
+      pending = fileOf(translationId, ".structure.json")
+        .then((path) => readFile(path, "utf8"))
+        .then(
+          (text) => JSON.parse(text) as Record<string, StructureEntry>,
+          () => ({}),
+        );
       structures.set(translationId, pending);
     }
     return pending;
@@ -84,10 +113,12 @@ export function createLocalBibleSource(): BibleSource {
   function redPhrases(translationId: string): Promise<Record<string, string[]>> {
     let pending = reds.get(translationId);
     if (!pending) {
-      pending = readFile(join(localDataDir, "corpus", "bibles", `${translationId}.red.json`), "utf8").then(
-        (text) => JSON.parse(text) as Record<string, string[]>,
-        () => ({}),
-      );
+      pending = fileOf(translationId, ".red.json")
+        .then((path) => readFile(path, "utf8"))
+        .then(
+          (text) => JSON.parse(text) as Record<string, string[]>,
+          () => ({}),
+        );
       reds.set(translationId, pending);
     }
     return pending;
@@ -96,13 +127,14 @@ export function createLocalBibleSource(): BibleSource {
   function rows(translationId: string): Promise<BibleRow[]> {
     let pending = loaded.get(translationId);
     if (!pending) {
-      const bibles = join(localDataDir, "corpus", "bibles");
       pending = Promise.all([
-        readFile(join(bibles, `${translationId}.json`), "utf8"),
-        readFile(join(bibles, `${translationId}.display.json`), "utf8").then(
-          (text) => JSON.parse(text) as Record<string, DisplayOverride>,
-          () => ({}),
-        ),
+        fileOf(translationId, ".json").then((path) => readFile(path, "utf8")),
+        fileOf(translationId, ".display.json")
+          .then((path) => readFile(path, "utf8"))
+          .then(
+            (text) => JSON.parse(text) as Record<string, DisplayOverride>,
+            () => ({}),
+          ),
       ]).then(([text, display]) => {
         const { rows: parsed, errors } = normalizeBibleFile(
           translationId,
@@ -177,6 +209,9 @@ export function createLocalBibleSource(): BibleSource {
           return id === undefined ? [] : [id];
         }),
       };
+    },
+    async chapterKeys(translationId, book, chapter) {
+      return chapterRowKeys(await rows(translationId), book, chapter);
     },
     async verse(translationId, book, chapter, verse) {
       const row = (await rows(translationId)).find(

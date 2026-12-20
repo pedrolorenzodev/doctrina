@@ -67,6 +67,10 @@ export function getBibleVerse(
   return currentSource().verse(translationId, book, chapter, verse);
 }
 
+export function getChapterKeys(translationId: string, book: string, chapter: number): Promise<string[]> {
+  return currentSource().chapterKeys?.(translationId, book, chapter) ?? Promise.resolve([]);
+}
+
 export function getBibleChapterIndex(translationId: string): Promise<ChapterSummary[]> {
   return chapterIndex(translationId);
 }

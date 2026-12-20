@@ -48,6 +48,10 @@ import { numberingDiffers } from "@doctrina/core/bible/numbering-note";
 import type { ReaderTranslationView } from "@/content/get-reader-chapter";
 import type { VerseUse } from "@/content/get-verse-uses";
 import { PanelUses } from "@/features/reader/panel-uses";
+import type { ChapterCommentary } from "@/content/bible/commentary";
+import type { CommentaryText } from "@/features/reader/commentary-panel";
+import { setOpenCommentary } from "@/features/reader/commentary-store";
+import { useCommentary } from "@/features/reader/use-commentary";
 
 type ReaderBodyProps = {
   passage?: PassageFocus | null;
@@ -61,6 +65,7 @@ type ReaderBodyProps = {
   idPrefix: string;
   href: string;
   active: boolean;
+  commentary?: ChapterCommentary | null;
   panel: {
     locale: Locale;
     text: Parameters<typeof VersePanel>[0]["text"];
@@ -87,6 +92,7 @@ type ReaderBodyProps = {
     verseRange: string;
     toolbar: Omit<Parameters<typeof SelectionToolbar>[0]["text"], "highlight">;
     yourNotes: YourNotesText;
+    commentary: CommentaryText;
     read: { mark: string; short: string; marked: string };
     redNotice: { message: string; email: string; close: string };
     columnHeads: ColumnHeadText;
@@ -108,6 +114,7 @@ export function ReaderBody({
   idPrefix,
   href,
   active,
+  commentary = null,
   panel,
 }: ReaderBodyProps) {
   const chosen = useChosenTranslation(
@@ -201,6 +208,27 @@ export function ReaderBody({
     showUndo: undoState.show,
   });
 
+  const commentaryShown = commentary !== null && passage === null && selected.id === commentary.edition;
+  const reading = useCommentary({
+    commentary: commentaryShown ? commentary : null,
+    chapterKey: href,
+    verseIds: selected.verses.map((entry) => entry.verse),
+    idPrefix,
+    textRoot,
+    text: panel.commentary,
+    closeLabel: panel.text.close,
+    layoutKey: `${sideLayout}`,
+    onOpen: () => {
+      setPicked(null);
+      setPickedSecond(false);
+      notes.close();
+      setYourNotesOpen(false);
+    },
+  });
+  const commentaryOpen = reading.openId !== null;
+  useEffect(() => {
+    if (!commentaryShown && commentaryOpen) setOpenCommentary(null);
+  }, [commentaryShown, commentaryOpen]);
   const printedOf = (id: number) => selected.verses.find((entry) => entry.verse === id)?.label ?? String(id);
   const referenceOf = (first: number, last: number) =>
     (first === last ? panel.verseReference : panel.verseRange)
@@ -234,6 +262,7 @@ export function ReaderBody({
   }, [notes]);
   const open = (next: number, keyboard: boolean, element: HTMLElement | null, side = false) => {
     setYourNotesOpen(false);
+    setOpenCommentary(null);
     setPickedSecond(side);
     opener.current = element;
     setByKeyboard(keyboard);
@@ -406,7 +435,7 @@ export function ReaderBody({
       date: dateLabel(note.updatedAt),
     };
   });
-  const live = active || verse !== null || deleting !== null || (undoState.undo?.open ?? false);
+  const live = active || verse !== null || commentaryOpen || deleting !== null || (undoState.undo?.open ?? false);
   const deletingCard = deleting === null ? null : (cards.find((card) => card.id === deleting) ?? null);
   const secondId = secondView?.id ?? null;
   const latest = useRef({ chapterNotes, translationId: selected.id, secondId, notesAt: notes.at });
@@ -509,7 +538,9 @@ export function ReaderBody({
     .sort((a, b) => a.verse - b.verse || a.at - b.at);
   useEffect(() => {
     const release = subscribeYourNotes(() => {
-      if (isYourNotesOpen()) setPicked(null);
+      if (!isYourNotesOpen()) return;
+      setPicked(null);
+      setOpenCommentary(null);
     });
     return release;
   }, []);
@@ -590,13 +621,15 @@ export function ReaderBody({
         noteMarkOf={noteMarkOf}
         previewed={previewed}
         onPreview={previewVerse}
-        cardsShown={verse === null && !yourOpen && !askOpen && !sideLayout}
+        cardsShown={verse === null && !yourOpen && !askOpen && !sideLayout && !commentaryOpen}
+        headingMarkOf={reading.headingMarkOf}
+        verseMarkOf={reading.verseMarkOf}
         cards={
           sideLayout ? null : (
             <NoteCards
               label={panel.notes.cardsLabel}
               cards={cards}
-              hidden={verse !== null || yourOpen || askOpen}
+              hidden={verse !== null || yourOpen || askOpen || commentaryOpen}
               rootRef={textRoot}
               topOf={topOf}
               onOpen={openCard}
@@ -668,6 +701,7 @@ export function ReaderBody({
             sections={sections}
             forceSection={editor ? "notes" : null}
           />
+          {reading.panel}
           <YourNotesPanel
             open={yourOpen && active}
             text={panel.yourNotes}

@@ -343,6 +343,7 @@ export function ReaderStream({
               idPrefix={idPrefixOf(data.book.id, data.chapter, first)}
               href={bibleChapterHref(panel.locale, data.book, data.chapter)}
               active={key === activeKey}
+              commentary={data.commentary}
               panel={{ ...panel, bookName: data.book.names[panel.locale], chapter: data.chapter }}
             />
           </section>

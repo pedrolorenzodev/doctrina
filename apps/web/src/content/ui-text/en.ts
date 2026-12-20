@@ -400,6 +400,7 @@ export const en: UiText = {
       sense: "Sense {n}",
       places: "The {n} places the lexicon cites",
       placesOne: "The place the lexicon cites",
+      placesMore: ", and other places (the lexicon says “al.”)",
       noteGreek:
         "Text of Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922, public domain), in the version of STEPBible (CC BY 4.0). Text of the examples: {edition}.",
       noteHebrew:
@@ -503,6 +504,16 @@ export const en: UiText = {
         hint: "Hold for 3 seconds to delete it.",
         early: "You let go too soon. The note was not deleted.",
       },
+    },
+    commentary: {
+      mark: "Commentary",
+      markLabel: "Commentary on {reference}",
+      source: "Navarre Bible commentary",
+      others: "Other comments on this passage",
+      pager: "Comments in this chapter",
+      previous: "Previous comment",
+      next: "Next comment",
+      width: "Commentary width",
     },
     yourNotes: {
       button: "Your notes",

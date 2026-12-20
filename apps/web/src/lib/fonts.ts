@@ -10,6 +10,7 @@ const newsreader = Newsreader({
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   axes: ["opsz"],
+  style: ["normal", "italic"],
   variable: "--font-source-serif",
 });
 

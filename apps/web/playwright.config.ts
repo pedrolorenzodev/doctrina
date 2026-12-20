@@ -10,7 +10,7 @@ const needsWords = ["**/words-*.spec.ts", "**/reader-panel-words.spec.ts"];
 
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: [...(hasCorpus ? [] : needsCorpus), ...(hasWords ? [] : needsWords)],
+  testIgnore: ["**/commentary/**", ...(hasCorpus ? [] : needsCorpus), ...(hasWords ? [] : needsWords)],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

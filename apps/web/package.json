@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:commentary": "NEXT_DIST_DIR=.next-commentary EXTRA_BIBLES_MANIFEST=e2e/fixtures/commentary/bibles.json LEAN_BUILD=1 next build && playwright test -c playwright.commentary.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.2.0",

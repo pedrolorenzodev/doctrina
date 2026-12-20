@@ -1,0 +1,289 @@
+[
+  {
+    "id": 1,
+    "ref": "Mt 4,12-16,20",
+    "start": "Matt.4.12",
+    "end": "Matt.16.20",
+    "linked_from": {
+      "verses": [],
+      "headings": []
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de conjunto de prueba, el más amplio de todos."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "ref": "Mt 16,21-20,34",
+    "start": "Matt.16.21",
+    "end": "Matt.20.34",
+    "linked_from": {
+      "verses": [],
+      "headings": []
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Segundo comentario de conjunto de prueba, desde la tercera sección."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "ref": "Mt 16,1-12",
+    "start": "Matt.16.1",
+    "end": "Matt.16.12",
+    "linked_from": {
+      "verses": [],
+      "headings": [["Matt.16.1", "Primera sección de prueba"]]
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de prueba de la primera sección. Remite a los"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "vv. 5-7 y sigue en una línea"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "unida por el salto del PDF."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 1 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 2 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "ref": "Mt 16,13-20",
+    "start": "Matt.16.13",
+    "end": "Matt.16.20",
+    "linked_from": {
+      "verses": [],
+      "headings": [["Matt.16.13", "Segunda sección de prueba"]]
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de prueba de la segunda sección (v. 14; cfr 16,2-4; Jn 6,68). Tiene una obra en "
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "cursiva de prueba",
+          "i": true
+        },
+        {
+          "br": true
+        },
+        {
+          "t": " dentro del texto."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 1 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 2 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 3 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 4 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 5 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 6 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 7 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 8 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "ref": "Mt 16,18",
+    "start": "Matt.16.18",
+    "end": "Matt.16.18",
+    "linked_from": {
+      "verses": ["Matt.16.18"],
+      "headings": []
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de prueba de un solo versículo."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "ref": "Mt 16,21-28",
+    "start": "Matt.16.21",
+    "end": "Matt.16.28",
+    "linked_from": {
+      "verses": [],
+      "headings": [["Matt.16.21", "Tercera sección de prueba"]]
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de prueba de la tercera sección."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 1 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 2 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ],
+      [
+        {
+          "t": "Párrafo de prueba número 3 del comentario inventado. Sirve para que el panel"
+        },
+        {
+          "br": true
+        },
+        {
+          "t": "tenga que desplazarse por dentro y para medir el texto largo."
+        }
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "ref": "Mt 16,24-26",
+    "start": "Matt.16.24",
+    "end": "Matt.16.26",
+    "linked_from": {
+      "verses": ["Matt.16.24"],
+      "headings": []
+    },
+    "paragraphs": [
+      [
+        {
+          "t": "Comentario de prueba de un tramo de versículos."
+        }
+      ]
+    ]
+  }
+]

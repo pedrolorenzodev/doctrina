@@ -1,0 +1,13 @@
+[
+  {
+    "id": "e2e-commentary",
+    "lang": "es",
+    "canon": 66,
+    "name": "Edición de prueba con comentarios (texto inventado para las pruebas)",
+    "licence": "Datos de prueba inventados, sin relación con ninguna edición.",
+    "abbreviation": "PRUEBA",
+    "displayName": "Edición de prueba",
+    "versification": "hebrew-chapters-kjv-verses",
+    "dir": "."
+  }
+]

@@ -4,6 +4,7 @@ import { spanishRewrites } from "./src/content/routes";
 import { defaultLocale } from "@doctrina/core/locale";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: { globalNotFound: true },
   async rewrites() {
     return spanishRewrites();

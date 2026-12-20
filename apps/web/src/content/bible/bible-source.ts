@@ -7,6 +7,7 @@ export type BibleSource = {
   chapterIndex(translationId: string): Promise<ChapterSummary[]>;
   chapterVerses(translationId: string, book: string, chapter: number): Promise<BibleVerse[]>;
   chapterStructure(translationId: string, book: string, chapter: number): Promise<ChapterStructure | null>;
+  chapterKeys?(translationId: string, book: string, chapter: number): Promise<string[]>;
   verse(translationId: string, book: string, chapter: number, verse: number): Promise<BibleVerse | null>;
   verseTexts(translationId: string, refs: VerseRef[]): Promise<Map<string, string>>;
 };

@@ -564,6 +564,18 @@ export const type = {
     fontFamily: "ui",
     fontWeight: 400,
   },
+  commentary: {
+    fontSize: 17,
+    lineHeight: 27,
+    fontFamily: "body",
+    fontWeight: 300,
+  },
+  commentaryRow: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontFamily: "ui",
+    fontWeight: 500,
+  },
   verse: {
     fontSize: 21,
     lineHeight: 36,
@@ -890,6 +902,7 @@ export const leading = {
   group: 1.3,
   natural: null,
   label: 1.2,
+  commentaryLabel: 1.35,
 } as const;
 
 export const fontFamilies = {
@@ -908,7 +921,7 @@ export const fontFamilies = {
     web: "--font-source-serif",
     axes: ["opsz"],
     weights: "variable",
-    styles: ["normal"],
+    styles: ["normal", "italic"],
     subsets: ["latin"],
   },
   ui: {
@@ -1068,6 +1081,11 @@ export const cssOnly = {
     css: "calc(0.5lh - 11px)",
     at390x844: null,
     reason: "calc(0.5lh - 11px) depends on the computed line height of the element it is applied to",
+  },
+  spacingCommentaryParagraph: {
+    css: "0.55em",
+    at390x844: null,
+    reason: "unit em",
   },
   containerMeasure: {
     css: "62ch",

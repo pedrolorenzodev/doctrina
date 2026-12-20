@@ -1,0 +1,10 @@
+{
+  "Matt.16": {
+    "s": [
+      [1, "Primera sección de prueba", ["Mc 8,11-21"]],
+      [13, "Segunda sección de prueba", ["Mc 8,27-30", "Lc 9,18-21"]],
+      [21, "Tercera sección de prueba"]
+    ],
+    "p": [1, 13, 21]
+  }
+}

@@ -7,6 +7,7 @@ import { translationMeta } from "@doctrina/core/bible/translation-meta";
 import { getChapterUses, type VerseUse } from "@/content/get-verse-uses";
 import { getChapterWordCounts } from "@/content/get-chapter-word-view";
 import { getBibleChapter, getBibleTranslations } from "@/content/get-bible";
+import { commentaryEdition, getChapterCommentary, type ChapterCommentary } from "@/content/bible/commentary";
 import type { BibleVerse, ChapterRef, ChapterStructure } from "@doctrina/core/model/bible";
 import type { Locale } from "@doctrina/core/locale";
 
@@ -30,6 +31,7 @@ export type ReaderChapter = {
   next: ChapterRef | null;
   wordCounts: Record<string, number>;
   uses: Record<string, VerseUse[]>;
+  commentary: ChapterCommentary | null;
 };
 
 export async function getReaderChapter(locale: Locale, bookId: string, chapter: number): Promise<ReaderChapter | null> {
@@ -73,5 +75,34 @@ export async function getReaderChapter(locale: Locale, bookId: string, chapter: 
           })
       : undefined,
   );
-  return { book, chapter, defaultId, views, previous: reference.previous, next: reference.next, wordCounts, uses };
+  const commentary = await commentaryOf(locale, book.id, chapter, views);
+  return {
+    book,
+    chapter,
+    defaultId,
+    views,
+    previous: reference.previous,
+    next: reference.next,
+    wordCounts,
+    uses,
+    commentary,
+  };
+}
+
+async function commentaryOf(
+  locale: Locale,
+  book: string,
+  chapter: number,
+  views: ReaderTranslationView[],
+): Promise<ChapterCommentary | null> {
+  const found = await commentaryEdition();
+  const view = found ? views.find((candidate) => candidate.id === found) : undefined;
+  if (!view) return null;
+  return getChapterCommentary(
+    locale,
+    book,
+    chapter,
+    view.verses.map((entry) => entry.verse),
+    new Set(view.structure?.sections.map((section) => section.from)),
+  );
 }

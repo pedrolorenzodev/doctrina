@@ -398,6 +398,7 @@ export const es = {
       sense: "Sentido {n}",
       places: "Los {n} lugares que cita el léxico",
       placesOne: "El lugar que cita el léxico",
+      placesMore: ", y otros lugares (el léxico pone «al.»)",
       noteGreek:
         "Texto del léxico de Abbott-Smith, A Manual Greek Lexicon of the New Testament (1922, dominio público), en inglés, en la versión de STEPBible (CC BY 4.0). Texto de los ejemplos: {edition}.",
       noteHebrew:
@@ -502,6 +503,16 @@ export const es = {
         hint: "Se borra al mantener presionado 3 segundos.",
         early: "Soltaste antes de tiempo. La nota no se borró.",
       },
+    },
+    commentary: {
+      mark: "Comentario",
+      markLabel: "Comentario a {reference}",
+      source: "Comentario de la Biblia de Navarra",
+      others: "Otros comentarios de este pasaje",
+      pager: "Comentarios del capítulo",
+      previous: "Comentario anterior",
+      next: "Comentario siguiente",
+      width: "Ancho del comentario",
     },
     yourNotes: {
       button: "Tus notas",

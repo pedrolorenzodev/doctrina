@@ -49,6 +49,7 @@ export function readerPanelText(locale: Locale, ask: { ask: string; keyHint: str
     verseRange: labels.verseRange,
     toolbar: { ...labels.toolbar, ask: ask.ask },
     yourNotes: labels.yourNotes,
+    commentary: labels.commentary,
     read: labels.read,
     redNotice: labels.redNotice,
     columnHeads: {

@@ -31,6 +31,8 @@ type ChapterTextProps = {
   rootRef: RefObject<HTMLDivElement | null>;
   idPrefix: string;
   noteMarkOf: (verse: number) => string | null;
+  headingMarkOf?: (verse: number, separated: boolean) => ReactNode;
+  verseMarkOf?: (verse: number) => ReactNode;
   previewed: number | null;
   onPreview: (verse: number | null) => void;
   cards: ReactNode;
@@ -55,6 +57,8 @@ export function ChapterText({
   rootRef,
   idPrefix,
   noteMarkOf,
+  headingMarkOf = () => null,
+  verseMarkOf = () => null,
   previewed,
   onPreview,
   cards,
@@ -77,7 +81,20 @@ export function ChapterText({
           {headingAt.get(verse.verse)}
         </h3>
       ) : null}
-      {(parallelsAt.get(verse.verse) ?? []).length > 0 ? (
+      {headingAt.has(verse.verse) && headingMarkOf(verse.verse, false) ? (
+        <p
+          data-commentary-line=""
+          data-section-parallels={(parallelsAt.get(verse.verse) ?? []).length > 0 || undefined}
+          className={`-mt-1 mb-3 flex flex-wrap gap-x-3.5 gap-y-1 font-ui text-ui-sm leading-snug text-ink-3 ${second?.mode === "side" ? "col-span-2" : ""}`}
+        >
+          {headingMarkOf(verse.verse, (parallelsAt.get(verse.verse) ?? []).length > 0)}
+          {(parallelsAt.get(verse.verse) ?? []).map((passage) => (
+            <Link key={passage.label} href={passage.href} className="link-source hit-44">
+              {passage.label}
+            </Link>
+          ))}
+        </p>
+      ) : (parallelsAt.get(verse.verse) ?? []).length > 0 ? (
         <p
           data-section-parallels=""
           className={`-mt-1 mb-3 flex flex-wrap gap-x-3.5 gap-y-1 font-ui text-ui-sm leading-snug text-ink-3 ${second?.mode === "side" ? "col-span-2" : ""}`}
@@ -93,14 +110,16 @@ export function ChapterText({
         id={`${idPrefix}v-${verse.verse}`}
         data-paragraph-start={paragraphStarts.has(verse.verse) || undefined}
         data-requested={passage?.requested(verse.verse) || undefined}
-        className={`relative verse-mid${passage?.requested(verse.verse) ? " lookup-requested" : ""} -mx-3 mb-1.5 rounded-6 px-3 py-2 font-body text-reader font-reader text-ink-2 arrival-mark data-marked:bg-mark ${noteMarkOf(verse.verse) ? "md:indent-5.75" : ""}`}
+        className={`relative verse-mid${passage?.requested(verse.verse) ? " lookup-requested" : ""} -mx-3 mb-1.5 rounded-6 px-3 py-2 font-body text-reader font-reader text-ink-2 arrival-mark data-marked:bg-mark ${indentOf(Boolean(noteMarkOf(verse.verse)), Boolean(verseMarkOf(verse.verse)))}`}
       >
         <span className="mb-0.5 flex min-h-6 items-center gap-2 font-ui text-division font-normal text-ink-3 tabular-nums md:contents">
           <span className="md:absolute md:verse-number-top md:-left-13 md:w-14 md:indent-0 md:text-right">
             {verse.label ?? verse.verse}
           </span>
+          {verseMarkOf(verse.verse)}
           {noteMarkOf(verse.verse) ? (
             <NoteMarkers
+              shifted={Boolean(verseMarkOf(verse.verse))}
               mark={noteMarkOf(verse.verse) ?? ""}
               previewed={previewed === verse.verse}
               hideLabel={cardsShown}
@@ -208,6 +227,11 @@ export function ChapterText({
       {cards}
     </div>
   );
+}
+
+function indentOf(note: boolean, commentary: boolean): string {
+  if (note && commentary) return "md:indent-11.5";
+  return note || commentary ? "md:indent-5.75" : "";
 }
 
 const verseButtonClassName =
