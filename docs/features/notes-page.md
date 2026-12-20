@@ -62,6 +62,13 @@ Measured with `dump-ref.mjs` / `dump-mine.mjs` (same fixture: the proposal's sam
 - Tests: `e2e/notes-page.spec.ts` (24 tests, also with `--repeat-each`), the reader, sidebar, passages, search and Fathers suites; `npm run verify`; a git-only copy built with `npm ci && npm run verify`; `tools/private-update.sh` self-tests and a Navarra note on the private copy («Ester 1:1b», «Hechos 8:1b», opening marks `v-1001`).
 - Independent Sonnet verifier: 7 checks passed; its three findings (grey fill in the editing box, Escape with the search focused and a menu open, arrow keys in the menus) fixed and covered by the spec.
 
+## Round 2 (2026-12-20, Pedro: rename and delete, quieter editing border)
+
+- Pedro approved the ten agent's calls (DECISIONS «Notes page: Pedro approves…»).
+- Built from the site's patterns: the pressed folder chip's chevron and `actions` menu (rename, «Borrar carpeta»), the shared hold-to-delete dialog for folders and notes, «Carpeta borrada.» / «Nota borrada.» with «Deshacer»; highlights are still removed in the reader (agent's call).
+- Editing border: `ink-3` instead of the accent ring; contrast against the box 5.4:1 light, 5.6:1 dark; the item moves 0 px when focused (1440/1536/1728/390/360, light and dark).
+- Tests: three new specs in `e2e/notes-page.spec.ts` (24 in total).
+
 ## State
 
 Done; waiting for Pedro's visual approval. Next exact step: Pedro reviews `/es/mis-notas` and the reader's «Carpeta», then answers the agent's calls; after that this file closes (retro, DECISIONS).

@@ -97,7 +97,7 @@ export function NoteField({ ref, text, label, savedLabel, onSave, onFocus, onLea
     <div
       ref={box}
       data-note-box=""
-      className="pointer-events-auto relative z-1 overflow-hidden rounded-8 border border-rule bg-card px-3.5 py-3 transition-colors duration-150 ease-standard hover:border-rule-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent max-[720px]:-order-1"
+      className="pointer-events-auto relative z-1 overflow-hidden rounded-8 border border-rule bg-card px-3.5 py-3 transition-colors duration-150 ease-standard hover:border-rule-2 focus-within:border-ink-3 focus-within:hover:border-ink-3 max-[720px]:-order-1"
     >
       <p
         aria-hidden="true"

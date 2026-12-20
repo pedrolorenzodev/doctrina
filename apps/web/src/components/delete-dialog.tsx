@@ -6,7 +6,7 @@ import { escapePriority, registerEscape } from "@/lib/escape-stack";
 import { trapTab } from "@/lib/focus";
 import { inertRest } from "@/lib/inert-rest";
 
-export type DeleteNoteText = {
+export type DeleteDialogText = {
   titleVerb: string;
   titleRest: string;
   cancel: string;
@@ -15,10 +15,10 @@ export type DeleteNoteText = {
   early: string;
 };
 
-type DeleteNoteDialogProps = {
+type DeleteDialogProps = {
   place: string;
   excerpt: string;
-  text: DeleteNoteText;
+  text: DeleteDialogText;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -28,9 +28,14 @@ const releaseMs = 220;
 const holdSteps = 3;
 const holdKeys = ["Enter", " "];
 
+const excerptLimit = 90;
+
+export const deleteExcerpt = (text: string) =>
+  text.length > excerptLimit ? `${text.slice(0, excerptLimit).trimEnd()}…` : text;
+
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function DeleteNoteDialog({ place, excerpt, text, onCancel, onConfirm }: DeleteNoteDialogProps) {
+export function DeleteDialog({ place, excerpt, text, onCancel, onConfirm }: DeleteDialogProps) {
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);

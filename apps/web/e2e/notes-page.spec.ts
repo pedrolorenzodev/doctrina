@@ -671,6 +671,119 @@ test.describe("notes page", () => {
     await expect(page.locator(field("n-exod"))).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 
+  test("«Borrar» on a note asks with the reader's hold-to-delete dialog, then «Deshacer» brings it back", async ({
+    page,
+  }) => {
+    await seed(page);
+    await openPage(page);
+    const exod = page.locator(noteItem("n-exod"));
+    await exod.getByRole("button", { name: "Borrar", exact: true }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Borrar esta nota");
+    await expect(dialog).toContainText("Éxodo 12:8");
+    await expect(dialog).toContainText("Sin carpeta.");
+    await expect(dialog.getByRole("button", { name: "Cancelar" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(exod).toHaveCount(1);
+    await exod.getByRole("button", { name: "Borrar", exact: true }).click();
+    await dialog.getByRole("button", { name: "Mantener para borrar" }).focus();
+    await page.keyboard.down("Enter");
+    await page.waitForTimeout(3300);
+    await page.keyboard.up("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(exod).toHaveCount(0);
+    expect((await stored(page, "doctrina-notes")).some((entry) => entry.id === "n-exod")).toBe(false);
+    await expect(page.locator(undoBar)).toContainText("Nota borrada.");
+    await expect(
+      page
+        .locator("main")
+        .getByRole("button", { name: /^Abrir / })
+        .first(),
+    ).toBeVisible();
+    await page.locator(undoBar).getByRole("button", { name: "Deshacer" }).click();
+    await expect(exod).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator(noteItem("n-exod"))).toHaveCount(1);
+  });
+
+  test("a folder can be renamed and deleted from its chip; its notes stay and «Deshacer» restores it", async ({
+    page,
+    context,
+  }) => {
+    await seed(page);
+    await openPage(page);
+    const chip = page.locator(chips).locator('[data-id="f-f-pan"]');
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(chip).toHaveAttribute("aria-haspopup", "menu");
+    await chip.click();
+    const menu = page.locator('[data-folder-menu="actions"]');
+    const name = menu.getByRole("textbox", { name: "Nuevo nombre de la carpeta" });
+    await expect(name).toBeFocused();
+    await expect(name).toHaveValue("Pan de vida");
+    await expect(menu.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(chip).toBeFocused();
+    await chip.click();
+    await name.fill("Pan de vida (Juan 6)");
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveCount(0);
+    await expect(chip).toContainText("Pan de vida (Juan 6)");
+    await expect(
+      page.locator(noteItem("n-john35")).getByRole("button", { name: "Pan de vida (Juan 6)" }),
+    ).toBeVisible();
+    expect((await stored(page, "doctrina-folders")).find((folder) => folder.id === "f-pan")?.name).toBe(
+      "Pan de vida (Juan 6)",
+    );
+
+    const reader = await context.newPage();
+    await reader.goto("/es/biblia/juan/6");
+    await reader.locator("#v-35 [role=button]").first().click();
+    const panel = reader.locator('aside[data-side-panel][aria-label="Detalle del versículo"]');
+    await panel.locator("li button").first().click();
+    await expect(panel.locator("[data-folder-picker] button")).toHaveText("Pan de vida (Juan 6)");
+
+    await chip.click();
+    await menu.getByRole("menuitem", { name: "Borrar carpeta" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Borrar esta carpeta");
+    await expect(dialog).toContainText("2 notas quedan guardadas; solo salen de esta carpeta.");
+    await dialog.getByRole("button", { name: "Mantener para borrar" }).focus();
+    await page.keyboard.down("Enter");
+    await page.waitForTimeout(3300);
+    await page.keyboard.up("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator(chips).locator('[data-id="f-f-pan"]')).toHaveCount(0);
+    await expect(page.locator(chips).getByRole("button", { name: /^Todas/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(noteItem("n-john35"))).toHaveCount(1);
+    expect((await stored(page, "doctrina-notes")).find((entry) => entry.id === "n-john35")?.folderIds).toEqual([]);
+    await expect(page.locator(undoBar)).toContainText("Carpeta borrada.");
+    await expect(panel.locator("[data-folder-picker] button")).toHaveText("Sin carpeta");
+    await page.locator(undoBar).getByRole("button", { name: "Deshacer" }).click();
+    await expect(page.locator(chips).locator('[data-id="f-f-pan"]')).toContainText("2");
+    await expect(
+      page.locator(noteItem("n-john35")).getByRole("button", { name: "Pan de vida (Juan 6)" }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(page.locator(chips).locator('[data-id="f-f-pan"]')).toContainText("Pan de vida (Juan 6)");
+  });
+
+  test("the note being edited shows a quiet darker border, no ring", async ({ page }) => {
+    await seed(page);
+    await openPage(page);
+    const box = page.locator(`${noteItem("n-exod")} [data-note-box]`);
+    const rest = await box.evaluate((element) => getComputedStyle(element).borderTopColor);
+    await page.locator(field("n-exod")).click();
+    await expect(box).not.toHaveCSS("border-top-color", rest);
+    await expect(box).toHaveCSS("outline-style", "none");
+    const inkThree = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--color-ink-3").trim(),
+    );
+    expect(inkThree).not.toBe("");
+  });
+
   test("the English page", async ({ page }) => {
     await seed(page);
     await page.goto("/en/my-notes");

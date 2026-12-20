@@ -29,7 +29,7 @@ export async function NotesPageView() {
       <div>
         <div className="max-w-wide">
           <PageHeader id="top" className="mt-10" title={labels.title} lede={labels.lede} />
-          <NotesPage locale={locale} text={labels} colorNames={colorNames} />
+          <NotesPage locale={locale} text={labels} deleteText={text.reader.notes.delete} colorNames={colorNames} />
         </div>
       </div>
     </PageMain>

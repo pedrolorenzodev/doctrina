@@ -6,14 +6,16 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { flushSync } from "react-dom";
 import { getBibleBook } from "@doctrina/core/bible-books";
 import { bibleChapterHref } from "@doctrina/core/bible-routes";
-import { createFolder, setNoteFolders, toggleNoteFolder } from "@doctrina/core/folders";
+import { createFolder, folderIdsOf, folderNameLimit, setNoteFolders, toggleNoteFolder } from "@doctrina/core/folders";
 import { highlightColors, type HighlightColor } from "@doctrina/core/highlights";
 import type { Locale } from "@doctrina/core/locale";
 import { removeNote, saveNoteText } from "@doctrina/core/notes";
+import { DeleteDialog, deleteExcerpt, type DeleteDialogText } from "@/components/delete-dialog";
 import { FolderMenu } from "@/components/folder-menu";
 import { UndoBar } from "@/components/undo-bar";
 import { SegmentedFilter } from "@/components/ui/segmented-filter";
 import { divisionAnchor } from "@/content/routes";
+import type { UiText } from "@/content/ui-text/types";
 import { HighlightItem } from "@/features/notes-page/highlight-item";
 import { NoteItem } from "@/features/notes-page/note-item";
 import {
@@ -37,53 +39,23 @@ import { chooseTranslation } from "@/lib/translation-choice";
 import { subscribeNever } from "@/lib/tree-carry";
 import { useUndo } from "@/lib/use-undo";
 
-export type NotesPageText = {
-  tabs: string;
-  all: string;
-  notes: string;
-  highlights: string;
-  search: string;
-  searchPlaceholder: string;
-  colors: string;
-  onlyColor: string;
-  colorsOf: string;
-  sort: string;
-  sortBook: string;
-  sortRecent: string;
-  status: string;
-  folders: string;
-  allFolders: string;
-  noFolder: string;
-  newChip: string;
-  newFolder: string;
-  newFolderName: string;
-  create: string;
-  open: string;
-  addToFolder: string;
-  addToFolderOf: string;
-  checklistTitle: string;
-  checklistLabel: string;
-  edit: string;
-  editNote: string;
-  saved: string;
-  removed: string;
-  undo: string;
-  noMatch: string;
-  noMatchFilters: string;
-  clear: string;
-  emptyTitle: string;
-  emptyText: string;
-  emptyAction: string;
-  footer: string;
-};
+export type NotesPageText = UiText["notesPage"];
 
 type NotesPageProps = {
   locale: Locale;
   text: NotesPageText;
+  deleteText: DeleteDialogText;
   colorNames: Record<HighlightColor, string>;
 };
 
-type Menu = { kind: "checklist"; noteId: string; anchor: HTMLElement } | { kind: "new"; anchor: HTMLElement };
+type Menu =
+  | { kind: "checklist"; noteId: string; anchor: HTMLElement }
+  | { kind: "new"; anchor: HTMLElement }
+  | { kind: "folder"; folderId: string; anchor: HTMLElement };
+
+type Deleting = { kind: "note"; id: string } | { kind: "folder"; id: string };
+
+const deleteFolderOption = "delete";
 
 const newId = () => crypto.randomUUID();
 
@@ -118,7 +90,23 @@ function PlusIcon() {
   );
 }
 
-export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
+function ChevronIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function NotesPage({ locale, text, deleteText, colorNames }: NotesPageProps) {
   const hydrated = useSyncExternalStore(
     subscribeNever,
     () => true,
@@ -131,6 +119,7 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [menuClosing, setMenuClosing] = useState(false);
   const [frozenAt, setFrozenAt] = useState<Map<string, number>>(new Map());
+  const [deleting, setDeleting] = useState<Deleting | null>(null);
   const undo = useUndo();
   const router = useRouter();
   const list = useRef<HTMLUListElement>(null);
@@ -243,6 +232,66 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
     undo.show(text.removed, () => change(() => setNotes(before), true));
   };
 
+  const focusAfter = (id: string) => {
+    const next = list.current?.querySelector<HTMLElement>(`li[data-id="${id}"]`)?.nextElementSibling;
+    const target = next?.querySelector<HTMLElement>("[data-hit]") ?? field.current;
+    return () => target?.focus({ preventScroll: true });
+  };
+
+  const deleteNote = (id: string) => {
+    const note = getNotes().find((entry) => entry.id === id);
+    if (!note) return;
+    const refocus = focusAfter(id);
+    change(() => setNotes(removeNote(getNotes(), id)), true);
+    refocus();
+    undo.show(text.removed, () => change(() => setNotes([...getNotes(), note]), true));
+  };
+
+  const deleteFolder = (id: string) => {
+    const folder = getFolders().find((entry) => entry.id === id);
+    if (!folder) return;
+    const holders = new Set(
+      getNotes()
+        .filter((note) => folderIdsOf(note, getFolders()).includes(id))
+        .map((note) => note.id),
+    );
+    change(() => {
+      const left = getFolders().filter((entry) => entry.id !== id);
+      setNotes(
+        getNotes().map((note) =>
+          holders.has(note.id)
+            ? { ...note, folderIds: folderIdsOf(note, getFolders()).filter((one) => one !== id) }
+            : note,
+        ),
+      );
+      setFolders(left);
+      setFilters((current) => (current.folder === id ? { ...current, folder: "all" } : current));
+    }, true);
+    field.current?.focus({ preventScroll: true });
+    undo.show(text.folderDeleted, () =>
+      change(() => {
+        const restored = [...getFolders(), folder].sort((a, b) => a.createdAt - b.createdAt);
+        setFolders(restored);
+        setNotes(
+          getNotes().map((note) =>
+            holders.has(note.id) ? { ...note, folderIds: [...folderIdsOf(note, restored), id] } : note,
+          ),
+        );
+      }, true),
+    );
+  };
+
+  const renameFolder = (id: string, name: string) =>
+    change(
+      () =>
+        setFolders(
+          getFolders().map((folder) =>
+            folder.id === id ? { ...folder, name: name.slice(0, folderNameLimit) } : folder,
+          ),
+        ),
+      true,
+    );
+
   const startEdit = (entry: PageEntry) =>
     setFrozenAt((current) => (current.has(entry.id) ? current : new Map(current).set(entry.id, entry.at)));
 
@@ -271,6 +320,11 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
     { id: "none", name: text.noFolder },
   ];
   const menuNote = menu?.kind === "checklist" ? entries.notes.find((entry) => entry.id === menu.noteId) : undefined;
+  const menuFolder = menu?.kind === "folder" ? folders.find((folder) => folder.id === menu.folderId) : undefined;
+  const deletingNote = deleting?.kind === "note" ? entries.notes.find((entry) => entry.id === deleting.id) : undefined;
+  const deletingFolder = deleting?.kind === "folder" ? folders.find((folder) => folder.id === deleting.id) : undefined;
+  const keptLine = (count: number) =>
+    count === 0 ? text.folderEmpty : count === 1 ? text.folderKeepsOne : text.folderKeeps.replace("{n}", String(count));
 
   return (
     <div className="mt-5.5">
@@ -367,19 +421,33 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
           data-lenis-prevent=""
           className="fade-right no-scrollbar flex gap-1.5 overflow-x-auto pt-0.5 pb-1.5"
         >
-          {folderRows.map((row) => (
-            <button
-              key={row.id}
-              type="button"
-              data-id={`f-${row.id}`}
-              aria-pressed={filters.folder === row.id}
-              onClick={() => setFilter({ folder: row.id })}
-              className={chipClassName}
-            >
-              {row.name}
-              <span className="text-ui-2xs font-normal text-ink-3">{folderCount(entries.notes, row.id)}</span>
-            </button>
-          ))}
+          {folderRows.map((row) => {
+            const pressed = filters.folder === row.id;
+            const own = pressed && row.id !== "all" && row.id !== "none";
+            const open = menu?.kind === "folder" && menu.folderId === row.id && !menuClosing;
+            return (
+              <button
+                key={row.id}
+                type="button"
+                data-id={`f-${row.id}`}
+                aria-pressed={pressed}
+                aria-haspopup={own ? "menu" : undefined}
+                aria-expanded={own ? open : undefined}
+                title={own ? text.folderActions.replace("{name}", row.name) : undefined}
+                onClick={(event) => {
+                  if (!own) return setFilter({ folder: row.id });
+                  if (menu?.kind === "folder") return closeMenu();
+                  setMenuClosing(false);
+                  setMenu({ kind: "folder", folderId: row.id, anchor: event.currentTarget });
+                }}
+                className={chipClassName}
+              >
+                {row.name}
+                <span className="text-ui-2xs font-normal text-ink-3">{folderCount(entries.notes, row.id)}</span>
+                {own ? <ChevronIcon /> : null}
+              </button>
+            );
+          })}
           <button
             type="button"
             data-id="f-new"
@@ -443,6 +511,7 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
                       setMenu({ kind: "checklist", noteId: row.entry.id, anchor });
                     }}
                     onSave={(value) => saveText(row.entry.id, value)}
+                    onDelete={() => setDeleting({ kind: "note", id: row.entry.id })}
                     onEditStart={() => startEdit(row.entry)}
                     onEditEnd={(value) => leaveText(row.entry.id, value)}
                   />
@@ -468,20 +537,42 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
       <p className="mt-4 mb-0 text-note-meta text-ink-3">{text.footer}</p>
       {menu ? (
         <FolderMenu
-          key={menu.kind === "checklist" ? menu.noteId : "new"}
+          key={menu.kind === "checklist" ? menu.noteId : menu.kind === "folder" ? `folder-${menu.folderId}` : "new"}
           anchor={menu.anchor}
-          mode={menu.kind === "checklist" ? "checklist" : "radio"}
-          options={folders.map((folder) => ({ id: folder.id, name: folder.name }))}
-          checked={menu.kind === "checklist" ? (menuNote?.folderIds ?? []) : [filters.folder]}
+          mode={menu.kind === "checklist" ? "checklist" : menu.kind === "folder" ? "actions" : "radio"}
+          {...(menu.kind === "folder" ? { initialName: menuFolder?.name ?? "" } : {})}
+          options={
+            menu.kind === "folder"
+              ? [{ id: deleteFolderOption, name: text.deleteFolder }]
+              : folders.map((folder) => ({ id: folder.id, name: folder.name }))
+          }
+          checked={
+            menu.kind === "checklist" ? (menuNote?.folderIds ?? []) : menu.kind === "folder" ? [] : [filters.folder]
+          }
           closing={menuClosing}
-          text={{
-            ...(menu.kind === "checklist" ? { title: text.checklistTitle } : {}),
-            label: menu.kind === "checklist" ? text.checklistLabel : text.folders,
-            newFolder: text.newFolder,
-            newFolderName: text.newFolderName,
-            create: text.create,
-          }}
+          text={
+            menu.kind === "folder"
+              ? {
+                  title: text.folderTitle,
+                  label: text.folderActions.replace("{name}", menuFolder?.name ?? ""),
+                  newFolder: menuFolder?.name ?? "",
+                  newFolderName: text.renameLabel,
+                  create: text.rename,
+                }
+              : {
+                  ...(menu.kind === "checklist" ? { title: text.checklistTitle } : {}),
+                  label: menu.kind === "checklist" ? text.checklistLabel : text.folders,
+                  newFolder: text.newFolder,
+                  newFolderName: text.newFolderName,
+                  create: text.create,
+                }
+          }
           onPick={(id) => {
+            if (menu.kind === "folder") {
+              closeMenu();
+              setDeleting({ kind: "folder", id: menu.folderId });
+              return;
+            }
             if (menu.kind === "checklist") {
               change(() => setNotes(toggleNoteFolder(getNotes(), menu.noteId, id, getFolders())), true);
               return;
@@ -490,6 +581,12 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
             closeMenu();
           }}
           onCreate={(name) => {
+            if (menu.kind === "folder") {
+              renameFolder(menu.folderId, name);
+              closeMenu();
+              menu.anchor.focus({ preventScroll: true });
+              return;
+            }
             if (menu.kind === "checklist") {
               const note = entries.notes.find((entry) => entry.id === menu.noteId);
               change(() => {
@@ -511,6 +608,29 @@ export function NotesPage({ locale, text, colorNames }: NotesPageProps) {
           onClosed={() => {
             setMenu(null);
             setMenuClosing(false);
+          }}
+        />
+      ) : null}
+      {deletingNote || deletingFolder ? (
+        <DeleteDialog
+          place={deletingNote ? deletingNote.place : (deletingFolder?.name ?? "")}
+          excerpt={
+            deletingNote
+              ? deleteExcerpt(deletingNote.note.text)
+              : keptLine(folderCount(entries.notes, deletingFolder?.id ?? ""))
+          }
+          text={deletingNote ? deleteText : { ...deleteText, titleRest: text.folderDialogRest }}
+          onCancel={() => {
+            const chip = deletingFolder
+              ? chips.current?.querySelector<HTMLElement>(`[data-id="f-${deletingFolder.id}"]`)
+              : null;
+            setDeleting(null);
+            requestAnimationFrame(() => chip?.focus({ preventScroll: true }));
+          }}
+          onConfirm={() => {
+            setDeleting(null);
+            if (deletingNote) deleteNote(deletingNote.id);
+            else if (deletingFolder) deleteFolder(deletingFolder.id);
           }}
         />
       ) : null}

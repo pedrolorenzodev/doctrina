@@ -13,7 +13,7 @@ import { getReadChapters, subscribeReadChapters } from "@/lib/read-chapter-store
 import { readChapterKey } from "@doctrina/core/read-chapters";
 import { goToUnit } from "@/features/reader/go-to-unit";
 import { keepAboveSheet } from "@/features/reader/keep-above-sheet";
-import { DeleteNoteDialog, type DeleteNoteText } from "@/features/reader/delete-note-dialog";
+import { DeleteDialog, deleteExcerpt, type DeleteDialogText } from "@/components/delete-dialog";
 import { NoteCards, verseTop, type NoteCard } from "@/features/reader/note-cards";
 import { YourNotesButton } from "@/features/reader/your-notes-button";
 import { YourNotesPanel, type YourNotesText } from "@/features/reader/your-notes-panel";
@@ -77,7 +77,7 @@ type ReaderBodyProps = {
       inEdition: string;
       cardsLabel: string;
       cardForeign: string;
-      delete: DeleteNoteText;
+      delete: DeleteDialogText;
       removed: string;
     } & FolderPickerText;
     bookName: string;
@@ -93,9 +93,6 @@ type ReaderBodyProps = {
     ask?: { label: string; keyHint: string };
   };
 };
-
-const excerptLimit = 90;
-const excerptOf = (text: string) => (text.length > excerptLimit ? `${text.slice(0, excerptLimit).trimEnd()}…` : text);
 
 const noteClassName = "mt-5.5 mb-0 max-w-140 text-reader-note text-ink-3";
 
@@ -694,9 +691,9 @@ export function ReaderBody({
             onClose={() => setYourNotesOpen(false)}
           />
           {deletingCard ? (
-            <DeleteNoteDialog
+            <DeleteDialog
               place={deletingCard.place}
-              excerpt={excerptOf(deletingCard.text)}
+              excerpt={deleteExcerpt(deletingCard.text)}
               text={panel.notes.delete}
               onCancel={() => setDeleting(null)}
               onConfirm={() => {

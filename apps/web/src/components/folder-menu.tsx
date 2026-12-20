@@ -12,7 +12,8 @@ type FolderMenuText = { title?: string; label: string; newFolder: string; newFol
 
 type FolderMenuProps = {
   anchor: HTMLElement;
-  mode: "checklist" | "radio";
+  mode: "checklist" | "radio" | "actions";
+  initialName?: string;
   options: FolderMenuOption[];
   checked: string[];
   text: FolderMenuText;
@@ -25,7 +26,7 @@ type FolderMenuProps = {
 
 const edge = 12;
 const menuWidth = 272;
-const roomBelow = { checklist: 380, radio: 330 } as const;
+const roomBelow = { checklist: 380, radio: 330, actions: 200 } as const;
 
 function placeOf(anchor: HTMLElement, mode: FolderMenuProps["mode"]) {
   const box = anchor.getBoundingClientRect();
@@ -55,6 +56,7 @@ function Check({ small = false }: { small?: boolean }) {
 export function FolderMenu({
   anchor,
   mode,
+  initialName = "",
   options,
   checked,
   text,
@@ -66,7 +68,7 @@ export function FolderMenu({
 }: FolderMenuProps) {
   const box = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState(() => placeOf(anchor, mode));
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const latest = useRef({ onDismiss, onClosed });
 
   useEffect(() => {
@@ -76,9 +78,14 @@ export function FolderMenu({
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    (element.querySelector<HTMLElement>("[data-pick]") ?? element.querySelector("input"))?.focus({
-      preventScroll: true,
-    });
+    const field = element.querySelector("input");
+    if (mode === "actions" && field) {
+      field.focus({ preventScroll: true });
+      field.select();
+    } else
+      (element.querySelector<HTMLElement>("[data-pick]") ?? field)?.focus({
+        preventScroll: true,
+      });
     if (prefersReducedMotion()) return;
     element.animate(
       [
@@ -95,7 +102,7 @@ export function FolderMenu({
         fill: "backwards",
       }),
     );
-  }, []);
+  }, [mode]);
 
   useEffect(() => {
     if (!closing) return;
@@ -156,13 +163,13 @@ export function FolderMenu({
     const trimmed = name.trim();
     if (!trimmed) return;
     onCreate(trimmed);
-    setName("");
+    if (mode !== "actions") setName("");
   };
 
   return createPortal(
     <div
       ref={box}
-      role={mode === "radio" ? "menu" : "group"}
+      role={mode === "checklist" ? "group" : "menu"}
       aria-label={text.label}
       data-folder-menu={mode}
       onKeyDown={move}
@@ -177,8 +184,8 @@ export function FolderMenu({
             <button
               key={option.id}
               type="button"
-              role={mode === "radio" ? "menuitemradio" : "menuitemcheckbox"}
-              aria-checked={on}
+              role={mode === "radio" ? "menuitemradio" : mode === "actions" ? "menuitem" : "menuitemcheckbox"}
+              aria-checked={mode === "actions" ? undefined : on}
               data-pick={option.id}
               onClick={() => onPick(option.id)}
               className="group/opt flex min-h-8.5 w-full cursor-pointer items-center gap-2 rounded-6 px-2 text-left text-picker-option leading-natural text-ink-2 transition-colors duration-150 ease-standard outline-none hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink aria-checked:font-medium aria-checked:text-ink pointer-coarse:min-h-11"
@@ -190,6 +197,8 @@ export function FolderMenu({
                   </span>
                   <span>{option.name}</span>
                 </>
+              ) : mode === "actions" ? (
+                <span>{option.name}</span>
               ) : (
                 <>
                   <span>{option.name}</span>
@@ -215,7 +224,7 @@ export function FolderMenu({
         />
         <button
           type="submit"
-          disabled={!name.trim()}
+          disabled={!name.trim() || (mode === "actions" && name.trim() === initialName)}
           className="min-h-8.5 cursor-pointer rounded-6 border border-rule-2 bg-card px-2.5 text-btn font-medium text-ink transition-colors duration-150 ease-standard hover:bg-hover disabled:cursor-default disabled:opacity-40 disabled:hover:bg-card pointer-coarse:min-h-11"
         >
           {text.create}

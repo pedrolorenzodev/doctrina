@@ -6,7 +6,7 @@ import { UndoBar } from "@/components/undo-bar";
 import type { FatherDivision } from "@/content/get-father-works";
 import { divisionAnchor } from "@/content/routes";
 import { ColumnHead, type ColumnHeadText } from "@/features/reader/column-head";
-import { DeleteNoteDialog, type DeleteNoteText } from "@/features/reader/delete-note-dialog";
+import { DeleteDialog, deleteExcerpt, type DeleteDialogText } from "@/components/delete-dialog";
 import { goToUnit } from "@/features/reader/go-to-unit";
 import { keepAboveSheet } from "@/features/reader/keep-above-sheet";
 import { NoteCards, type NoteCard } from "@/features/reader/note-cards";
@@ -78,7 +78,7 @@ type FatherBodyProps = {
       many: string;
       inEdition: string;
       cardForeign: string;
-      delete: DeleteNoteText;
+      delete: DeleteDialogText;
       removed: string;
     } & FolderPickerText;
     toolbar: Omit<Parameters<typeof SelectionToolbar>[0]["text"], "highlight">;
@@ -94,8 +94,6 @@ const maxHangingLocator = 8;
 const hangingLocator =
   "md:absolute pointer-coarse:md:absolute md:verse-number-top md:-left-13 md:w-14 md:indent-0 md:text-right";
 
-const excerptLimit = 90;
-const excerptOf = (text: string) => (text.length > excerptLimit ? `${text.slice(0, excerptLimit).trimEnd()}…` : text);
 const chapterOfWork = 1;
 
 const fatherTop = (root: HTMLElement, ordinal: string) => {
@@ -631,9 +629,9 @@ export function FatherBody({ workId, views, defaultId, locale, panel }: FatherBo
         onClose={() => setYourNotesOpen(false)}
       />
       {deletingNote ? (
-        <DeleteNoteDialog
+        <DeleteDialog
           place={deletingNote.place}
-          excerpt={excerptOf(deletingNote.text)}
+          excerpt={deleteExcerpt(deletingNote.text)}
           text={panel.notes.delete}
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
