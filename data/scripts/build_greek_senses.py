@@ -29,17 +29,22 @@ NT = {
     "3Jn": "3John", "Jud": "Jude", "Rev": "Rev",
 }
 CODE = "|".join(sorted(NT, key=len, reverse=True))
+VERSE_TAIL = r"(?:(?:,\s*|\s+)\d+(?!:)(?:-\d+)?(?![A-Za-z0-9\[:.]))*"
 REF = re.compile(
-    r"(?<![A-Za-z0-9])(" + CODE + r")\.(\d+):(\d+)(?![A-Za-z0-9])(?:-(\d+))?"
-    r"((?:,\s*\d+(?!:)(?:-\d+)?(?![A-Za-z0-9\[:.]))*)"
-    r"((?:\s+\d+:\d+(?:-\d+)?(?:,\s*\d+(?!:)(?:-\d+)?(?![A-Za-z0-9\[:.]))*)*)"
+    r"(?<![A-Za-z0-9])(" + CODE + r")\.(\d+):(\d+)(?![A-Za-z0-9])(?:-(\d+)(?::(\d+))?)?"
+    r"(" + VERSE_TAIL + r")"
+    r"((?:\s+\d+:\d+(?:-\d+)?" + VERSE_TAIL + r")*)"
 )
-CONT_VERSE = re.compile(r",\s*(\d+)(?:-(\d+))?")
-CH_BLOCK = re.compile(r"\s+(\d+):(\d+)(?:-(\d+))?((?:,\s*\d+(?!:)(?:-\d+)?(?![A-Za-z0-9\[:.]))*)")
+CONT_VERSE = re.compile(r"(?:,\s*|\s+)(\d+)(?:-(\d+))?")
+CH_BLOCK = re.compile(r"\s+(\d+):(\d+)(?:-(\d+))?(" + VERSE_TAIL + r")")
+EACH_SENSE = re.compile(r"\((\d+\.\s[^()]*?(?:;\s*\d+\.\s[^()]*?)+)\)")
+EACH_PART = re.compile(r"(\d+)\.\s([^;]*)")
 CANDIDATE = re.compile(r"(?<![A-Za-z0-9])(?:" + CODE + r")\.\s?\d")
 
 
-def osis(book, ch, v1, v2=None):
+def osis(book, ch, v1, v2=None, ch2=None):
+    if ch2 and str(ch2) != str(ch):
+        return f"{NT[book]}.{ch}.{v1}-{NT[book]}.{ch2}.{v2}"
     if v2 and v2 != v1:
         return f"{NT[book]}.{ch}.{v1}-{NT[book]}.{ch}.{v2}"
     return f"{NT[book]}.{ch}.{v1}"
@@ -48,8 +53,11 @@ def osis(book, ch, v1, v2=None):
 def parse_refs(text):
     out = []
     for m in REF.finditer(text):
-        book, ch, v1, v2, tail, more = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
-        out.append(osis(book, ch, int(v1), int(v2) if v2 else None))
+        book, ch, v1, v2, v3, tail, more = (m.group(i) for i in range(1, 8))
+        if v3:
+            out.append(osis(book, ch, int(v1), int(v3), int(v2)))
+        else:
+            out.append(osis(book, ch, int(v1), int(v2) if v2 else None))
         for c in CONT_VERSE.finditer(tail or ""):
             out.append(osis(book, ch, int(c.group(1)), int(c.group(2)) if c.group(2) else None))
         for b in CH_BLOCK.finditer(more or ""):
@@ -107,6 +115,29 @@ def split_def(df):
     return ("\n".join(lead) or None), senses, ("\n".join(syn) or None)
 
 
+def spread_back(senses):
+    by_n = {s["n"]: s for s in senses if s["level"] == 2}
+    for s in senses:
+        if s["level"] != 2:
+            continue
+        prefix, _, own = s["n"].rpartition(".")
+        for m in EACH_SENSE.finditer(s["text"]):
+            parts = [(int(p.group(1)), p.group(2)) for p in EACH_PART.finditer(m.group(1))]
+            targets = [by_n.get(f"{prefix}.{n}" if prefix else str(n)) for n, _ in parts]
+            if not own.isdigit() or any(t is None or int(t["n"].rpartition(".")[2]) > int(own) for t in targets):
+                continue
+            moved = set()
+            for target, (_, text) in zip(targets, parts):
+                if target is s:
+                    continue
+                refs = parse_refs(text)
+                target["refs"] = target["refs"] + [r for r in refs if r not in target["refs"]]
+                moved.update(refs)
+            own_refs = {r for (n, text) in parts if str(n) == own for r in parse_refs(text)}
+            s["refs"] = [r for r in s["refs"] if r not in moved or r in own_refs]
+            stats["refs given back to the sense a parenthesis names"] += len(moved)
+
+
 stats = Counter()
 fails = []
 samples = []
@@ -125,6 +156,7 @@ for f in shards:
                 for i, s in enumerate(senses):
                     s["i"] = i
                     s["refs"] = parse_refs(s["text"])
+                spread_back(senses)
                 new["senses"] = senses
                 new["sensesLead"] = lead
                 new["sensesSyn"] = syn

@@ -13,13 +13,19 @@ import { getUiText } from "@/content/ui-text/get-ui-text";
 import { EdgeRuler } from "@/features/shell/edge-ruler";
 import { BookRows } from "@/features/words/book-rows";
 import { FormRows } from "@/features/words/form-rows";
+import { AnnotatedEntry } from "@/features/words/annotated-entry";
+import { EarlyWriters } from "@/features/words/early-writers";
 import { OriginalEntry } from "@/features/words/original-entry";
 import { OriginalWord } from "@/features/words/original-word";
 import { PlacesList } from "@/features/words/places-list";
+import { SectionJumpLink } from "@/features/words/section-jump-link";
 import { SensesList } from "@/features/words/senses-list";
+import { StudySenses } from "@/features/words/study-senses";
 import { TransliterationScript } from "@/features/words/transliteration-script";
 import { TransliterationSwitch } from "@/features/words/transliteration-switch";
 import { WordFiltersProvider } from "@/features/words/word-filters";
+import { WordLanguageData } from "@/features/words/word-language-data";
+import { WordReadings } from "@/features/words/word-readings";
 import { currentLocale } from "@/lib/current-locale";
 import { spanishEditionName } from "@/lib/spanish-edition";
 import type { CitationView } from "@/lib/citation-view";
@@ -44,6 +50,7 @@ const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(
 const quoteOpen = "\u00ab";
 const quoteClose = "\u00bb";
 const comma = ", ";
+const period = ".";
 
 function neighborBox(locale: Locale, label: string, view: NeighborView | null, fromLemma: string) {
   if (!view) return null;
@@ -161,15 +168,27 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
   const edition = data.edition;
   const senses =
     data.senses.length > 0 ? data.senses : data.entry ? [{ n: "", text: data.entry, example: null, places: [] }] : [];
+  const study = data.study;
+  const debate = study?.debate ?? null;
   const sections = [
     { id: "top", label: data.lemma },
     { id: "means", label: labels.means.title },
+    ...(debate
+      ? [
+          { id: "readings", label: debate.readings.title },
+          { id: "language", label: debate.language.title },
+          { id: "early", label: debate.early.title },
+        ]
+      : []),
     { id: "where", label: labels.where.title },
-    ...(data.forms.length > 0 ? [{ id: "forms", label: labels.forms.title }] : []),
     { id: "places", label: labels.places.title },
+    ...(data.forms.length > 0 ? [{ id: "forms", label: labels.forms.title }] : []),
     { id: "fathers", label: labels.fathers.title },
   ];
-  const noteGreek = (greek ? labels.means.noteGreek : labels.means.noteHebrew).replace("{edition}", edition);
+  const noteGreek = (study ? study.note : greek ? labels.means.noteGreek : labels.means.noteHebrew).replace(
+    "{edition}",
+    edition,
+  );
 
   return (
     <CitationProvider views={{ [sourceId]: source }} text={text.citation}>
@@ -189,6 +208,15 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
               {labels.cameFrom.split("{place}")[0]}
               <PageLink href={data.from.href}>{data.from.label}</PageLink>
               {labels.cameFrom.split("{place}")[1]}
+              {study?.arrival ? (
+                <>
+                  {study.arrival.before}
+                  <SectionJumpLink target="readings" className="link-page hit-44">
+                    {study.arrival.link}
+                  </SectionJumpLink>
+                  {period}
+                </>
+              ) : null}
             </p>
           ) : null}
           <header id="top" className="max-w-col">
@@ -222,9 +250,21 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
           <Section
             id="means"
             title={labels.means.title}
-            subtitle={greek ? labels.means.subtitleGreek : labels.means.subtitleHebrew}
+            subtitle={study ? study.subtitle : greek ? labels.means.subtitleGreek : labels.means.subtitleHebrew}
           >
-            {senses.length > 0 ? (
+            {study ? (
+              <StudySenses
+                senses={study.senses}
+                tag={meansTag}
+                chosenExample={study.chosenExample}
+                text={{
+                  places: labels.means.places,
+                  placesOne: labels.means.placesOne,
+                  placesMore: labels.means.placesMore,
+                }}
+                debateTarget="readings"
+              />
+            ) : senses.length > 0 ? (
               <SensesList
                 senses={senses}
                 tag={meansTag}
@@ -236,10 +276,46 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
               <p className="m-0 text-ui-sm text-ink-3">{labels.means.none}</p>
             )}
             <p className="m-0 mt-4 max-w-160 text-ui-xs leading-normal text-ink-3">{noteGreek}</p>
-            {greek && data.hasSenseList && data.entry ? (
+            {study && study.entry.length > 0 ? (
+              <AnnotatedEntry
+                parts={study.entry}
+                abbreviations={study.abbreviations}
+                text={{
+                  show: labels.means.original,
+                  hide: labels.means.hideOriginal,
+                  title: study.abbreviationsTitle,
+                  source: study.abbreviationsSource,
+                }}
+              />
+            ) : greek && data.hasSenseList && data.entry ? (
               <OriginalEntry entry={data.entry} show={labels.means.original} hide={labels.means.hideOriginal} />
             ) : null}
           </Section>
+
+          {debate ? (
+            <>
+              <Section id="readings" title={debate.readings.title} subtitle={debate.readings.subtitle}>
+                <WordReadings
+                  readings={debate.readings}
+                  traditionNames={text.glossary.traditions}
+                  aiLabel={text.glossary.ai}
+                />
+              </Section>
+              <Section id="language" title={debate.language.title} subtitle={debate.language.subtitle}>
+                <WordLanguageData
+                  language={debate.language}
+                  text={{
+                    inVerses: labels.facts.inVerses,
+                    once: labels.facts.timesOne,
+                    times: labels.facts.times,
+                  }}
+                />
+              </Section>
+              <Section id="early" title={debate.early.title} subtitle={debate.early.subtitle}>
+                <EarlyWriters early={debate.early} />
+              </Section>
+            </>
+          ) : null}
 
           <Section id="where" title={labels.where.title} wide>
             <p className="m-0 mt-4.5 font-head text-section-heading font-normal text-ink opsz-24">
@@ -254,30 +330,6 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
             />
             <p className="m-0 mt-3.5 text-ui-xs text-ink-3">{labels.where.tip}</p>
           </Section>
-
-          {data.forms.length > 0 ? (
-            <Section
-              id="forms"
-              title={labels.forms.title}
-              subtitle={(data.forms.length === 1 ? labels.forms.subtitleOne : labels.forms.subtitle).replace(
-                "{n}",
-                String(data.forms.length),
-              )}
-            >
-              <FormRows
-                forms={data.forms}
-                language={data.language}
-                text={{ viewMany: labels.forms.viewMany, viewOne: labels.forms.viewOne }}
-              />
-              <p className="m-0 mt-4 max-w-160 text-ui-xs leading-normal text-ink-3">
-                {formsNote[0]}
-                <CitationLink id={sourceId} kind="source">
-                  {greek ? labels.forms.source : labels.forms.sourceOld}
-                </CitationLink>
-                {formsNote[1]}
-              </p>
-            </Section>
-          ) : null}
 
           <Section id="places" title={labels.places.title} wide>
             <p className="m-0 mb-4 text-btn leading-normal text-ink-3">
@@ -308,6 +360,30 @@ export default async function WordRoute({ params, searchParams }: PageProps<"/[l
               </p>
             )}
           </Section>
+
+          {data.forms.length > 0 ? (
+            <Section
+              id="forms"
+              title={labels.forms.title}
+              subtitle={(data.forms.length === 1 ? labels.forms.subtitleOne : labels.forms.subtitle).replace(
+                "{n}",
+                String(data.forms.length),
+              )}
+            >
+              <FormRows
+                forms={data.forms}
+                language={data.language}
+                text={{ viewMany: labels.forms.viewMany, viewOne: labels.forms.viewOne }}
+              />
+              <p className="m-0 mt-4 max-w-160 text-ui-xs leading-normal text-ink-3">
+                {formsNote[0]}
+                <CitationLink id={sourceId} kind="source">
+                  {greek ? labels.forms.source : labels.forms.sourceOld}
+                </CitationLink>
+                {formsNote[1]}
+              </p>
+            </Section>
+          ) : null}
 
           <Section id="fathers" title={labels.fathers.title} subtitle={labels.fathers.subtitle}>
             {/* TODO: quotes from the Greek Fathers Doctrina cites, with the word marked; the corpus has no original-language Father texts yet */}

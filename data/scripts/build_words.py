@@ -494,11 +494,35 @@ for w in wc.iter_tahot(SRC):
         heb_morphs[w["grammar"]] = wc.human_hebrew_parse(w["grammar"], tehmc)
 
 # ------------------------------------------------------------------ lexicon
+NT_CODES = ["Mat", "Mrk", "Luk", "Jhn", "Act", "Rom", "1Co", "2Co", "Gal", "Eph", "Php", "Col", "1Th", "2Th", "1Ti", "2Ti",
+            "Tit", "Phm", "Heb", "Jas", "1Pe", "2Pe", "1Jn", "2Jn", "3Jn", "Jud", "Rev"]
+NT_ALIASES = {
+    "Mt": "Mat", "Mk": "Mrk", "Lu": "Luk", "Lk": "Luk", "Jo": "Jhn", "Ac": "Act", "Acts": "Act", "Phi": "Php",
+    "1Cor": "1Co", "1 Co": "1Co", "2Cor": "2Co", "1Pet": "1Pe", "I Pe": "1Pe", "2Tim": "2Ti", "I Jn": "1Jn",
+    "Gal": "Gal", "Eph": "Eph", "2Co": "2Co", "Tit": "Tit",
+}
+_ALIAS = re.compile(r"(?<![0-9A-Za-z.])(" + "|".join(sorted(map(re.escape, NT_ALIASES), key=len, reverse=True)) + r")\.? ?(?=\d+:\d)")
+_BARE_JN = re.compile(r"(?<![0-9A-Za-z.])Jn (?=\d+:\d)")
+_LAST_CODE = re.compile(r"(?<![0-9A-Za-z])(" + "|".join(NT_CODES) + r")\.\d")
+
+
+def normalize_nt_refs(text):
+    text = _ALIAS.sub(lambda m: NT_ALIASES[m.group(1)] + ".", text)
+    out, at = [], 0
+    for m in _BARE_JN.finditer(text):
+        before = _LAST_CODE.findall(text[: m.start()])
+        if before and before[-1] in ("1Jn", "2Jn", "3Jn"):
+            out.append(text[at : m.start()] + before[-1] + ".")
+            at = m.end()
+    out.append(text[at:])
+    return "".join(out)
+
+
 def trim_def(full):
     lines = [l.strip() for l in full.split("\n") if l.strip()]
     if len(lines) > 1:
         lines = lines[1:]
-    return "\n".join(l for l in lines if l != "(AS)")
+    return normalize_nt_refs("\n".join(l for l in lines if l != "(AS)"))
 
 
 lexicon = {}
@@ -662,6 +686,7 @@ if not only:
             "Greek words: l and lt are written only when they differ from the lexicon entry's lemma and transliteration; parse is in morph.json.",
             "Hebrew lexicon definitions are NOT included (def is null): TBESH's header says its definitions are Online Bible's abridged BDB and that permission must be asked before use.",
             "Spanish glosses (glossEs, es) are Doctrina's own, AI-drafted from STEPBible's English glosses and automatic (not reviewed); OpenGNT's Spanish column is not used.",
+            "Greek definitions: New Testament references STEPBible left in other spellings (Lu 14:1, Mk 12:43, 1Pet. 1:22, a bare Jn after a 1 John reference) are rewritten in its own form (Luk.14:1) so they are read as references.",
         ]),
         ("counts", OrderedDict([
             ("greekChapters", len(greek_verses)), ("hebrewChapters", len(heb_verses)),

@@ -15,6 +15,7 @@ import {
   wordLanguageOf,
 } from "@/content/get-words";
 import type { LexiconEntry, VerseWord, WordLanguage, WordOccurrence } from "@doctrina/core/model/words";
+import { getWordStudy, type WordStudyView } from "@/content/get-word-study";
 import { parseLabel } from "@/content/parse-label";
 import { spanishEditionAbbreviation, spanishEditionName } from "@/lib/spanish-edition";
 import type { Locale } from "@doctrina/core/locale";
@@ -78,6 +79,7 @@ export type WordPageData = {
   neighbors: { previous: NeighborView | null; next: NeighborView | null };
   verseNeighbors: { place: string; previous: NeighborView | null; next: NeighborView | null } | null;
   from: { label: string; href: string } | null;
+  study: WordStudyView | null;
 };
 
 const placesCap = 1200;
@@ -226,7 +228,7 @@ async function sensesOf(
   const verseHref = (book: BibleBook, chapter: number, verse: number) =>
     `${bibleChapterHref(locale, book, chapter)}#v-${verse}`;
   const place = (osis: string) => {
-    const [bookId = "", chapter = "0", verse = "0"] = osis.split(".");
+    const [bookId = "", chapter = "0", verse = "0"] = (osis.split("-")[0] ?? "").split(".");
     const book = bookOf(bookId);
     return book
       ? { reference: formatVerseRef([osis], locale), href: verseHref(book, Number(chapter), Number(verse)) }
@@ -234,7 +236,7 @@ async function sensesOf(
   };
   const exampleOf = async (osis: string | undefined) => {
     if (!osis) return null;
-    const [bookId = "", chapter = "0", verse = "0"] = osis.split(".");
+    const [bookId = "", chapter = "0", verse = "0"] = (osis.split("-")[0] ?? "").split(".");
     const book = bookOf(bookId);
     if (!book) return null;
     const found = await getBibleVerse(defaultEditionId(locale, book), bookId, Number(chapter), Number(verse));
@@ -445,6 +447,15 @@ export async function getWordPage(locale: Locale, id: string, fromParam?: string
     }
   }
 
+  const genesis = getBibleBook("Gen");
+  const study = await getWordStudy(
+    id,
+    locale,
+    entry.senses ?? [],
+    entry.def,
+    genesis ? defaultEditionId(locale, genesis) : "",
+    from ? `${from.book.id}.${from.chapter}.${from.verse}` : null,
+  );
   const gloss = locale === "es" ? (entry.glossEs ?? entry.gloss) : entry.gloss;
   return {
     id,
@@ -468,5 +479,6 @@ export async function getWordPage(locale: Locale, id: string, fromParam?: string
     neighbors: { previous, next },
     verseNeighbors,
     from: fromLink,
+    study,
   };
 }
