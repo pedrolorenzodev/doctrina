@@ -1,0 +1,1800 @@
+[
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "we all stumble in many ways",
+    "accepted": ["Jas.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "we all stumble",
+    "accepted": ["Jas.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U2",
+    "language": "en",
+    "query": "stumble",
+    "accepted": ["Jas.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U4",
+    "language": "en",
+    "query": "we offend in many things",
+    "accepted": ["Jas.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "todos ofendemos en muchas cosas",
+    "accepted": ["Jas.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U6",
+    "language": "es",
+    "query": "todo lo puedo en cristo q me fortalese",
+    "accepted": ["Phil.4.13"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "god so loved world gave his son",
+    "accepted": ["John.3.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "en",
+    "query": "the lord is my shep",
+    "accepted": ["Ps.23.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "jehova es mi pastor nada me faltara",
+    "accepted": ["Ps.23.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "el señor es mi pastor nada me falta",
+    "accepted": ["Ps.23.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "porque de tal manera amo dios al mundo",
+    "accepted": ["John.3.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "tanto amo dios al mundo que dio a su hijo unico",
+    "accepted": ["John.3.16"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "faith without works is dead",
+    "accepted": ["Jas.2.26", "Jas.2.20", "Jas.2.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "la fe sin obras es muerta",
+    "accepted": ["Jas.2.26", "Jas.2.20", "Jas.2.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "love is patient love is kind",
+    "accepted": ["1Cor.13.4"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "en el principio era el verbo",
+    "accepted": ["John.1.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "the word became flesh and dwelt among us",
+    "accepted": ["John.1.14"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "el verbo se hizo carne y habito entre nosotros",
+    "accepted": ["John.1.14"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "yo soy el camino la verdad y la vida",
+    "accepted": ["John.14.6"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "i am the way the truth and the life",
+    "accepted": ["John.14.6"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "nobody comes to the father except through me",
+    "accepted": ["John.14.6"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "sobre esta piedra edificare mi iglesia",
+    "accepted": ["Matt.16.18"],
+    "heldOut": false
+  },
+  {
+    "use": "U4",
+    "language": "en",
+    "query": "gates of hell shall not prevail",
+    "accepted": ["Matt.16.18"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "on this rock i will build my church",
+    "accepted": ["Matt.16.18"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "el que come mi carne y bebe mi sangre",
+    "accepted": ["John.6.54", "John.6.56"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "unless you eat the flesh of the son of man",
+    "accepted": ["John.6.53"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "si no comen la carne del hijo del hombre",
+    "accepted": ["John.6.53"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "venid a mi todos los que estais trabajados y cargados",
+    "accepted": ["Matt.11.28"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "vengan a mi los que estan cansados y yo les dare descanso",
+    "accepted": ["Matt.11.28"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "come to me all you who are weary",
+    "accepted": ["Matt.11.28"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "be still and know that i am god",
+    "accepted": ["Ps.46.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "estad quietos y conoced que yo soy dios",
+    "accepted": ["Ps.46.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "i can do everything through christ who gives me strength",
+    "accepted": ["Phil.4.13"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "no solo de pan vivira el hombre",
+    "accepted": ["Matt.4.4", "Deut.8.3", "Luke.4.4"],
+    "heldOut": false
+  },
+  {
+    "use": "U6",
+    "language": "en",
+    "query": "man shall not live by bred alone",
+    "accepted": ["Matt.4.4", "Deut.8.3", "Luke.4.4"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "the wages of sin is death",
+    "accepted": ["Rom.6.23"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "la paga del pecado es muerte",
+    "accepted": ["Rom.6.23"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "all have sinned and fall short glory",
+    "accepted": ["Rom.3.23"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "todos pecaron y estan destituidos de la gloria de dios",
+    "accepted": ["Rom.3.23"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "in the beginning god created the heavens",
+    "accepted": ["Gen.1.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "en el principio creo dios los cielos y la tierra",
+    "accepted": ["Gen.1.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "trust in the lord with all your heart",
+    "accepted": ["Prov.3.5"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "confia en el señor de todo corazon y no en tu propia prudencia",
+    "accepted": ["Prov.3.5"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "for i know the plans i have for you",
+    "accepted": ["Jer.29.11"],
+    "heldOut": false
+  },
+  {
+    "use": "U4",
+    "language": "en",
+    "query": "i know the thoughts that i think toward you",
+    "accepted": ["Jer.29.11"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "se los planes que tengo para ustedes",
+    "accepted": ["Jer.29.11"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "lampara es a mis pies tu palabra",
+    "accepted": ["Ps.119.105"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "your word is a lamp for my feet a light on my path",
+    "accepted": ["Ps.119.105"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "crea en mi oh dios un corazon limpio",
+    "accepted": ["Ps.51.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "create in me a clean heart",
+    "accepted": ["Ps.51.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "they will soar on wings like eagles",
+    "accepted": ["Isa.40.31"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "levantaran alas como aguilas correran y no se cansaran",
+    "accepted": ["Isa.40.31"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "by his stripes we are healed",
+    "accepted": ["Isa.53.5", "1Pet.2.24"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "por sus llagas fuimos curados",
+    "accepted": ["Isa.53.5", "1Pet.2.24"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "por su herida hemos sido sanados",
+    "accepted": ["Isa.53.5", "1Pet.2.24"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "the just shall live by faith",
+    "accepted": ["Rom.1.17", "Gal.3.11", "Heb.10.38", "Hab.2.4"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "el justo por la fe vivira",
+    "accepted": ["Rom.1.17", "Gal.3.11", "Heb.10.38", "Hab.2.4"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "saved by grace through faith not of yourselves",
+    "accepted": ["Eph.2.8"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "por gracia sois salvos por medio de la fe",
+    "accepted": ["Eph.2.8"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "donde estan dos o tres reunidos en mi nombre",
+    "accepted": ["Matt.18.20"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "where two or three gather in my name",
+    "accepted": ["Matt.18.20"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "let him who is without sin cast the first stone",
+    "accepted": ["John.8.7"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "el que este libre de pecado tire la primera piedra",
+    "accepted": ["John.8.7"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "it is easier for a camel to go through the eye of a needle",
+    "accepted": ["Matt.19.24", "Mark.10.25", "Luke.18.25"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "mas facil que un camello pase por el ojo de una aguja",
+    "accepted": ["Matt.19.24", "Mark.10.25", "Luke.18.25"],
+    "heldOut": false
+  },
+  {
+    "use": "U6",
+    "language": "es",
+    "query": "bienabenturados los pobres de espiritu",
+    "accepted": ["Matt.5.3"],
+    "heldOut": true
+  },
+  {
+    "use": "U6",
+    "language": "en",
+    "query": "blesed are the pure in hart",
+    "accepted": ["Matt.5.8"],
+    "heldOut": false
+  },
+  {
+    "use": "U6",
+    "language": "en",
+    "query": "the truth shal set you fre",
+    "accepted": ["John.8.32"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "la verdad os hara libres",
+    "accepted": ["John.8.32"],
+    "heldOut": true
+  },
+  {
+    "use": "U6",
+    "language": "es",
+    "query": "dios es amor y el que permanese en amor",
+    "accepted": ["1John.4.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "no juzguen para no ser juzgados",
+    "accepted": ["Matt.7.1", "Luke.6.37"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "do not judge or you will be judged",
+    "accepted": ["Matt.7.1", "Luke.6.37", "Matt.7.2"],
+    "heldOut": true
+  },
+  {
+    "use": "U6",
+    "language": "en",
+    "query": "seek first the kindgom of god",
+    "accepted": ["Matt.6.33", "Luke.12.31"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "buscad primeramente el reino de dios y su justicia",
+    "accepted": ["Matt.6.33"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "es",
+    "query": "busquen primero el reino de di",
+    "accepted": ["Matt.6.33", "Luke.12.31"],
+    "heldOut": true
+  },
+  {
+    "use": "U8",
+    "language": "en",
+    "query": "for god so lov",
+    "accepted": ["John.3.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "es",
+    "query": "padre nuestro que estas en los cie",
+    "accepted": ["Matt.6.9", "Luke.11.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "en",
+    "query": "our father who is in heav",
+    "accepted": ["Matt.6.9", "Luke.11.2"],
+    "heldOut": true
+  },
+  {
+    "use": "U8",
+    "language": "es",
+    "query": "el pan nuestro de cada d",
+    "accepted": ["Matt.6.11", "Luke.11.3"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "en",
+    "query": "forgive us our trespa",
+    "accepted": ["Matt.6.12", "Luke.11.4", "Matt.6.14", "Matt.6.15"],
+    "heldOut": false
+  },
+  {
+    "use": "U8",
+    "language": "es",
+    "query": "bienaventurados los que llor",
+    "accepted": ["Matt.5.4"],
+    "heldOut": true
+  },
+  {
+    "use": "U8",
+    "language": "en",
+    "query": "blessed are the peacem",
+    "accepted": ["Matt.5.9"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "este es mi cuerpo que por vosotros es dado",
+    "accepted": ["Luke.22.19", "1Cor.11.24"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "this is my body which is given for you do this in remembrance of me",
+    "accepted": ["Luke.22.19", "1Cor.11.24"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "haced esto en memoria de mi",
+    "accepted": ["Luke.22.19", "1Cor.11.24", "1Cor.11.25"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "whoever eats the bread or drinks the cup unworthily",
+    "accepted": ["1Cor.11.27", "1Cor.11.29"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "now i see in a mirror dimly",
+    "accepted": ["1Cor.13.12"],
+    "heldOut": true
+  },
+  {
+    "use": "U4",
+    "language": "en",
+    "query": "through a glass darkly",
+    "accepted": ["1Cor.13.12"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "when i was a child i talked like a child",
+    "accepted": ["1Cor.13.11"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "cuando yo era niño hablaba como niño",
+    "accepted": ["1Cor.13.11"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "ahora permanecen la fe la esperanza y el amor",
+    "accepted": ["1Cor.13.13"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "love covers many sins",
+    "accepted": ["1Pet.4.8", "Prov.10.12"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "confiesense los pecados unos a otros",
+    "accepted": ["Jas.5.16"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "confess your sins to one another",
+    "accepted": ["Jas.5.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "is anyone among you sick call the elders of the church",
+    "accepted": ["Jas.5.14"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "esta alguno enfermo entre vosotros llame a los ancianos",
+    "accepted": ["Jas.5.14"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "a person is justified by works and not by faith alone",
+    "accepted": ["Jas.2.24"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "a quienes perdonen los pecados les seran perdonados",
+    "accepted": ["John.20.23"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "if you forgive anyones sins they are forgiven",
+    "accepted": ["John.20.23"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "unless one is born of water and the spirit",
+    "accepted": ["John.3.5"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "el que no naciere de agua y del espiritu",
+    "accepted": ["John.3.5"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "baptism now saves you",
+    "accepted": ["1Pet.3.21"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "repent and be baptized every one of you",
+    "accepted": ["Acts.2.38"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "arrepentios y bauticese cada uno",
+    "accepted": ["Acts.2.38"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "hold to the traditions you were taught",
+    "accepted": ["2Thess.2.15"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "retened la doctrina que habeis aprendido",
+    "accepted": ["2Thess.2.15"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "pillar and foundation of the truth",
+    "accepted": ["1Tim.3.15"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "columna y apoyo de la verdad",
+    "accepted": ["1Tim.3.15"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "all scripture is god breathed",
+    "accepted": ["2Tim.3.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "toda escritura es inspirada por dios",
+    "accepted": ["2Tim.3.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "fought the good fight finished the race",
+    "accepted": ["2Tim.4.7"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "he peleado la buena batalla he acabado la carrera",
+    "accepted": ["2Tim.4.7"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "he aqui la sierva del señor hagase en mi",
+    "accepted": ["Luke.1.38"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "hail full of grace",
+    "accepted": ["Luke.1.28"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "blessed are you among women and blessed is the fruit",
+    "accepted": ["Luke.1.42"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "engrandece mi alma al señor",
+    "accepted": ["Luke.1.46"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "all generations will call me blessed",
+    "accepted": ["Luke.1.48"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "woman clothed with the sun",
+    "accepted": ["Rev.12.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "una mujer vestida del sol",
+    "accepted": ["Rev.12.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "estoy a la puerta y llamo",
+    "accepted": ["Rev.3.20"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "i stand at the door and knock if anyone hears",
+    "accepted": ["Rev.3.20"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "he will wipe away every tear",
+    "accepted": ["Rev.21.4", "Rev.7.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "enjugara toda lagrima de sus ojos",
+    "accepted": ["Rev.21.4", "Rev.7.17"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "jesus wept",
+    "accepted": ["John.11.35"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "lloro jesus",
+    "accepted": ["John.11.35"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "money is the root of all evil",
+    "accepted": ["1Tim.6.10"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "raiz de todos los males es el dinero",
+    "accepted": ["1Tim.6.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "resist the devil and he will flee",
+    "accepted": ["Jas.4.7"],
+    "heldOut": false
+  },
+  {
+    "use": "U6",
+    "language": "es",
+    "query": "resistid al diavlo y huira",
+    "accepted": ["Jas.4.7"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "eye for an eye tooth for a tooth",
+    "accepted": ["Matt.5.38", "Exod.21.24", "Lev.24.20", "Deut.19.21"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "ojo por ojo diente por diente",
+    "accepted": ["Matt.5.38", "Exod.21.24", "Lev.24.20", "Deut.19.21"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "vanity of vanities",
+    "accepted": ["Eccl.1.2", "Eccl.12.8"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "todo tiene su tiempo bajo el cielo",
+    "accepted": ["Eccl.3.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "time to be born and time to die",
+    "accepted": ["Eccl.3.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "polvo eres y al polvo volveras",
+    "accepted": ["Gen.3.19"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "dust you are and to dust you will return",
+    "accepted": ["Gen.3.19"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "am i my brothers keeper",
+    "accepted": ["Gen.4.9"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "let my people go pharaoh",
+    "accepted": ["Exod.5.1", "Exod.7.16", "Exod.8.1", "Exod.8.20", "Exod.9.1", "Exod.9.13", "Exod.10.3"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "honra a tu papa y a tu mama",
+    "accepted": [
+      "Exod.20.12",
+      "Deut.5.16",
+      "Eph.6.2",
+      "Matt.15.4",
+      "Matt.19.19",
+      "Mark.7.10",
+      "Mark.10.19",
+      "Luke.18.20"
+    ],
+    "heldOut": false
+  },
+  {
+    "use": "U5",
+    "language": "en",
+    "query": "be strong and courageous do not be afraid",
+    "accepted": [
+      "Josh.1.9",
+      "Deut.31.6",
+      "Josh.1.6",
+      "Josh.1.7",
+      "Deut.31.7",
+      "1Chr.28.20",
+      "Josh.10.25",
+      "2Chr.32.7",
+      "1Chr.22.13"
+    ],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "esfuerzate y se valiente",
+    "accepted": [
+      "Josh.1.9",
+      "Josh.1.6",
+      "Josh.1.7",
+      "Josh.1.18",
+      "Deut.31.7",
+      "Deut.31.23",
+      "1Chr.28.20",
+      "1Chr.22.13"
+    ],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "my god my god why have you forsaken me",
+    "accepted": ["Matt.27.46", "Mark.15.34", "Ps.22.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "dios mio dios mio por que me has desamparado",
+    "accepted": ["Matt.27.46", "Mark.15.34", "Ps.22.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "padre perdonalos porque no saben lo que hacen",
+    "accepted": ["Luke.23.34"],
+    "heldOut": true
+  },
+  {
+    "use": "U6",
+    "language": "en",
+    "query": "father forgive them for they no not what they do",
+    "accepted": ["Luke.23.34"],
+    "heldOut": false
+  },
+  {
+    "use": "U10",
+    "language": "es",
+    "query": "santiago lengua",
+    "accepted": ["Jas.3.5", "Jas.3.6", "Jas.3.8", "Jas.1.26"],
+    "heldOut": false
+  },
+  {
+    "use": "U10",
+    "language": "en",
+    "query": "romans justified faith",
+    "accepted": ["Rom.5.1", "Rom.3.28", "Rom.3.26", "Rom.3.30"],
+    "heldOut": true
+  },
+  {
+    "use": "U10",
+    "language": "es",
+    "query": "juan pan de vida",
+    "accepted": ["John.6.35", "John.6.48"],
+    "heldOut": false
+  },
+  {
+    "use": "U10",
+    "language": "en",
+    "query": "james faith works",
+    "accepted": ["Jas.2.14", "Jas.2.17", "Jas.2.18", "Jas.2.20", "Jas.2.22", "Jas.2.24", "Jas.2.26"],
+    "heldOut": false
+  },
+  {
+    "use": "U10",
+    "language": "es",
+    "query": "1 corintios cuerpo miembros",
+    "accepted": [
+      "1Cor.12.12",
+      "1Cor.12.27",
+      "1Cor.12.14",
+      "1Cor.6.15",
+      "1Cor.12.18",
+      "1Cor.12.20",
+      "1Cor.12.22",
+      "1Cor.12.25"
+    ],
+    "heldOut": true
+  },
+  {
+    "use": "U10",
+    "language": "en",
+    "query": "psalm shepherd",
+    "accepted": ["Ps.23.1", "Ps.80.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U9",
+    "language": "en",
+    "query": "\"kingdom of heaven\" keys",
+    "accepted": ["Matt.16.19"],
+    "heldOut": false
+  },
+  {
+    "use": "U9",
+    "language": "es",
+    "query": "\"reino de los cielos\" llaves",
+    "accepted": ["Matt.16.19"],
+    "heldOut": true
+  },
+  {
+    "use": "U9",
+    "language": "en",
+    "query": "\"born again\"",
+    "accepted": ["John.3.3", "John.3.7", "1Pet.1.23", "1Pet.1.3"],
+    "heldOut": false
+  },
+  {
+    "use": "U9",
+    "language": "es",
+    "query": "“cordero de dios”",
+    "accepted": ["John.1.29", "John.1.36"],
+    "heldOut": false
+  },
+  {
+    "use": "U2",
+    "language": "es",
+    "query": "tropezar",
+    "accepted": [
+      "Prov.4.19",
+      "Isa.8.14",
+      "1John.2.10",
+      "Jas.3.2",
+      "Mal.2.8",
+      "1Pet.2.8",
+      "Rom.9.32",
+      "Rom.9.33",
+      "Rom.11.11",
+      "John.11.10",
+      "Prov.3.23"
+    ],
+    "heldOut": true
+  },
+  {
+    "use": "U2",
+    "language": "en",
+    "query": "propitiation",
+    "accepted": ["Rom.3.25", "1John.2.2", "1John.4.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U2",
+    "language": "es",
+    "query": "propiciacion",
+    "accepted": ["Rom.3.25", "1John.2.2", "1John.4.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U3",
+    "language": "es",
+    "query": "amor",
+    "accepted": [
+      "1John.4.8",
+      "1John.4.16",
+      "1John.4.18",
+      "John.15.13",
+      "1John.3.1",
+      "1John.4.10",
+      "1Cor.16.24",
+      "1Cor.13.13"
+    ],
+    "heldOut": true
+  },
+  {
+    "use": "U11",
+    "language": "en",
+    "query": "Therefore confess your sins to each other and pray for each other so that you may be healed. The prayer of a righteous person is powerful and effective.",
+    "accepted": ["Jas.5.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U11",
+    "language": "es",
+    "query": "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna. Porque no envió Dios a su Hijo al mundo para condenar al mundo, sino para que el mundo sea salvo por él.",
+    "accepted": ["John.3.16", "John.3.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U11",
+    "language": "en",
+    "query": "“For I am convinced that neither death nor life, neither angels nor demons, neither the present nor the future, nor any powers, neither height nor depth, nor anything else in all creation, will be able to separate us from the love of God” (Romans 8:38-39 NIV)",
+    "accepted": ["Rom.8.38", "Rom.8.39"],
+    "heldOut": true
+  },
+  {
+    "use": "U11",
+    "language": "es",
+    "query": "Jehová es mi pastor; nada me faltará. En lugares de delicados pastos me hará descansar; Junto a aguas de reposo me pastoreará. Salmos 23:1-2 RVR1960",
+    "accepted": ["Ps.23.1", "Ps.23.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U11",
+    "language": "es",
+    "query": "El Señor te bendiga y te guarde; el Señor te mire con agrado y te extienda su amor; el Señor te muestre su favor y te conceda la paz.",
+    "accepted": ["Num.6.24", "Num.6.25", "Num.6.26"],
+    "heldOut": false
+  },
+  {
+    "use": "U11",
+    "language": "en",
+    "query": "Hey, was reading this today: do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God. So good!!",
+    "accepted": ["Phil.4.6"],
+    "heldOut": true
+  },
+  {
+    "use": "U11",
+    "language": "es",
+    "query": "Mira lo que dice la Biblia: Así que la fe viene por el oír, y el oír, por la palabra de Dios. ¿Qué te parece?",
+    "accepted": ["Rom.10.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U11",
+    "language": "en",
+    "query": "Then Jesus said to them, Go into all the world and preach the gospel to every creature. He who believes and is baptized will be saved; but he who does not believe will be condemned.",
+    "accepted": ["Mark.16.15", "Mark.16.16"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "el amor es paciente es bondadoso no es envidioso",
+    "accepted": ["1Cor.13.4"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "ama a tu projimo como a ti mismo",
+    "accepted": [
+      "Lev.19.18",
+      "Matt.22.39",
+      "Mark.12.31",
+      "Gal.5.14",
+      "Rom.13.9",
+      "Jas.2.8",
+      "Matt.19.19",
+      "Luke.10.27",
+      "Mark.12.33",
+      "Matt.5.43"
+    ],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "love your neighbour like yourself",
+    "accepted": [
+      "Lev.19.18",
+      "Matt.22.39",
+      "Mark.12.31",
+      "Gal.5.14",
+      "Rom.13.9",
+      "Jas.2.8",
+      "Matt.19.19",
+      "Luke.10.27",
+      "Mark.12.33",
+      "Matt.5.43"
+    ],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "muchos son los llamados pocos los elegidos",
+    "accepted": ["Matt.22.14", "Matt.20.16"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "al cesar lo que es del cesar",
+    "accepted": ["Matt.22.21", "Mark.12.17", "Luke.20.25"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "give to caesar what belongs to caesar",
+    "accepted": ["Matt.22.21", "Mark.12.17", "Luke.20.25"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "las puertas del infierno no la venceran",
+    "accepted": ["Matt.16.18"],
+    "heldOut": true
+  },
+  {
+    "use": "U5",
+    "language": "en",
+    "query": "the harvest is plentiful but the workers are few",
+    "accepted": ["Matt.9.37", "Luke.10.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "la cosecha es mucha y los obreros pocos",
+    "accepted": ["Matt.9.37", "Luke.10.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "si dios es por nosotros quien contra nosotros",
+    "accepted": ["Rom.8.31"],
+    "heldOut": true
+  },
+  {
+    "use": "U1",
+    "language": "en",
+    "query": "if god is for us who can be against us",
+    "accepted": ["Rom.8.31"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "all things work together for good to those who love god",
+    "accepted": ["Rom.8.28"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "todas las cosas ayudan para bien a los que aman a dios",
+    "accepted": ["Rom.8.28"],
+    "heldOut": true
+  },
+  {
+    "use": "U6",
+    "language": "es",
+    "query": "asi que ya no soy yo quien bive mas cristo vive en mi",
+    "accepted": ["Gal.2.20"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "crucified with christ no longer i who live",
+    "accepted": ["Gal.2.20"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "es",
+    "query": "la palabra de dios es viva y eficaz como espada de dos filos",
+    "accepted": ["Heb.4.12"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "sharper than a double edged sword",
+    "accepted": ["Heb.4.12"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "language": "en",
+    "query": "faith is confidence in what we hope for",
+    "accepted": ["Heb.11.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U1",
+    "language": "es",
+    "query": "es pues la fe la certeza de lo que se espera",
+    "accepted": ["Heb.11.1"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "alegrense siempre en el señor",
+    "accepted": ["Phil.4.4"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "perdonen y seran perdonados",
+    "accepted": ["Luke.6.37"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "vayan y hagan discipulos a todas las naciones",
+    "accepted": ["Matt.28.19"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "no se conformen a este mundo",
+    "accepted": ["Rom.12.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "pidan y se les dara",
+    "accepted": ["Matt.7.7", "Luke.11.9"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "amen a sus enemigos",
+    "accepted": ["Matt.5.44", "Luke.6.27", "Luke.6.35"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "vengan a mi todos los que estan cansados",
+    "accepted": ["Matt.11.28"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "esposos amen a sus esposas",
+    "accepted": ["Eph.5.25", "Eph.5.28", "Col.3.19"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "confiesen sus pecados",
+    "accepted": ["Jas.5.16", "Matt.3.6", "Mark.1.5"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "polvo eres y en polvo te convertiras",
+    "accepted": ["Gen.3.19"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "la fe es la certeza de lo que se espera",
+    "accepted": ["Heb.11.1"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "en",
+    "query": "the axe head floated",
+    "accepted": ["2Kgs.6.5", "2Kgs.6.6"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "busquen y encontraran",
+    "accepted": ["Matt.7.7", "Luke.11.9"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "arrepientanse porque el reino de los cielos esta cerca",
+    "accepted": ["Matt.3.2", "Matt.4.17"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "hijos obedezcan a sus padres",
+    "accepted": ["Eph.6.1", "Col.3.20"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "ustedes son la luz del mundo",
+    "accepted": ["Matt.5.14"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "ustedes son la sal de la tierra",
+    "accepted": ["Matt.5.13"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "no se preocupen por el dia de mañana",
+    "accepted": ["Matt.6.34"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "velen y oren para no caer en tentacion",
+    "accepted": ["Matt.26.41", "Mark.14.38", "Luke.22.40", "Luke.22.46"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "amense los unos a los otros como yo los he amado",
+    "accepted": ["John.13.34", "John.15.12"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "permanezcan en mi y yo en ustedes",
+    "accepted": ["John.15.4"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "sin mi ustedes no pueden hacer nada",
+    "accepted": ["John.15.5"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "reciban el espiritu santo",
+    "accepted": ["John.20.22"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "tomen y coman esto es mi cuerpo",
+    "accepted": ["Matt.26.26", "Mark.14.22", "1Cor.11.24"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "hagan todo lo que el les diga",
+    "accepted": ["John.2.5"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "dejen que los niños vengan a mi",
+    "accepted": ["Matt.19.14", "Mark.10.14", "Luke.18.16"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "oren sin cesar",
+    "accepted": ["1Thess.5.17"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "sean santos porque yo soy santo",
+    "accepted": ["1Pet.1.16", "Lev.11.44", "Lev.11.45", "Lev.19.2", "Lev.20.7", "Lev.20.26", "Lev.21.8"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "sometanse a dios resistan al diablo",
+    "accepted": ["Jas.4.7"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "humillense delante del señor y el los exaltara",
+    "accepted": ["Jas.4.10", "1Pet.5.6"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "no tengan miedo yo he vencido al mundo",
+    "accepted": ["John.16.33"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "tengan fe en dios",
+    "accepted": ["Mark.11.22"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "cuidense de los falsos profetas",
+    "accepted": ["Matt.7.15"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "den gracias en todo",
+    "accepted": ["1Thess.5.18"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "sigueme y te hare pescador de hombres",
+    "accepted": ["Matt.4.19", "Mark.1.17", "Luke.5.10"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "levantate toma tu camilla y anda",
+    "accepted": ["John.5.8", "Mark.2.9", "Mark.2.11", "Matt.9.6", "Luke.5.24"],
+    "heldOut": true
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "lleven las cargas los unos de los otros",
+    "accepted": ["Gal.6.2"],
+    "heldOut": false
+  },
+  {
+    "use": "U7",
+    "set": "plural",
+    "language": "es",
+    "query": "todo lo que pidan en mi nombre lo hare",
+    "accepted": ["John.14.13", "John.14.14"],
+    "heldOut": true
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "asdf qwer",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "messi argentina",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "bitcoin price",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "receta de empanadas",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "football results",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "netflix password",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "clima en buenos aires",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "zapatillas nike baratas",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "iphone charger",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "lorem ipsum dolor",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "weather tomorrow",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "partido de futbol hoy",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "javascript tutorial",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "hjkl uiop zxcv",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "en",
+    "query": "taylor swift tickets",
+    "accepted": [],
+    "heldOut": false
+  },
+  {
+    "use": "none",
+    "language": "es",
+    "query": "como instalar windows",
+    "accepted": [],
+    "heldOut": false
+  }
+]

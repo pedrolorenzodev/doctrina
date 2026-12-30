@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { placeOfVerseId, type VersePlace } from "@/content/verse-search/verse-place";
 
 const storageKey = "doctrina-search-recents";
 const limit = 4;
@@ -53,4 +54,21 @@ export const lookupPrefix = "lookup:";
 
 export function rememberLookup(query: string) {
   rememberResult(`${lookupPrefix}${query}`);
+}
+
+export const versePrefix = "verse:";
+
+export type RecentVerse = VersePlace & { printed: string };
+
+const labelMark = "=";
+
+export function rememberVerse(id: string, printed: string) {
+  rememberResult(`${versePrefix}${id}${labelMark}${printed}`);
+}
+
+export function recentVerseOf(saved: string): RecentVerse | null {
+  if (!saved.startsWith(versePrefix)) return null;
+  const [id = "", printed] = saved.slice(versePrefix.length).split(labelMark);
+  const place = placeOfVerseId(id);
+  return place ? { ...place, printed: printed || `${place.chapter}:${place.verse}` } : null;
 }

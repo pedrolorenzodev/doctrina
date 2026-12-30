@@ -25,6 +25,7 @@ build
 /data/raw/src/
 /data/corpus/
 /data/site/words/
+/data/models/
 
 # misc
 .DS_Store

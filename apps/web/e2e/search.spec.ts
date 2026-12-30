@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { VerseSearchResponse } from "@doctrina/core/bible-search/response";
 import { horizontalOverflow, landingTop, traditionPath } from "./helpers";
 
 const earlyPath = "/es/doctrinas/eucaristia/primeros-cristianos";
@@ -18,6 +19,12 @@ async function openSearch(page: Page) {
 async function search(page: Page, query: string) {
   await page.locator(input).fill(query);
 }
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/verse-search?*", (route) =>
+    route.fulfill({ json: { query: "", total: 0, verses: [] } satisfies VerseSearchResponse }),
+  );
+});
 
 const titles = (page: Page) => page.locator(`${options} > span:first-child`).allTextContents();
 

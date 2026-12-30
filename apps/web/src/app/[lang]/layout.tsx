@@ -3,6 +3,7 @@ import { Document } from "@/components/document";
 import { getSearchIndexAsset } from "@/content/search-index-asset";
 import { getSiteTree } from "@/content/get-site-tree";
 import { getUiText } from "@/content/ui-text/get-ui-text";
+import { verseSearchText } from "@/content/ui-text/verse-search";
 import { DrawerProvider } from "@/features/shell/drawer";
 import { HashArrival } from "@/features/shell/hash-arrival";
 import { LastPlaceRecorder } from "@/features/shell/last-place-recorder";
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           )}
           <SearchDialog
             text={search}
+            verseText={verseSearchText[locale]}
             locale={locale}
             lookupText={{ es: getUiText("es").search.lookup, en: getUiText("en").search.lookup }}
           />
